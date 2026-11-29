@@ -1,20 +1,19 @@
 <!-- Salmon Creek's own page chrome (build.py adds it): no header or footer, the scene fills the window, and the
-     time of year, the map legend and the field notes open from floating icons at the top left. -->
+     time of year, the map legend and the field notes open from floating icons at the top left, in a column below the
+     app's burger button. -->
 <style>
 .top,.foot{display:none!important}
 .workspace{position:fixed!important;inset:0!important;height:auto!important;display:block!important}
 .stage{position:absolute!important;inset:0!important;margin:0!important}
 .control-area{left:0!important;right:0!important;bottom:12px!important}
-.rail{position:absolute!important;left:64px!important;top:12px!important;bottom:auto!important;width:272px!important;max-height:none!important;overflow:visible!important;padding:0!important;z-index:6!important;pointer-events:none}
+.rail{position:absolute!important;left:64px!important;top:62px!important;bottom:auto!important;width:272px!important;max-height:none!important;overflow:visible!important;padding:0!important;z-index:6!important;pointer-events:none}
 .rail>.paper{display:none!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;max-height:calc(100dvh - 120px);overflow:auto;pointer-events:auto;box-shadow:0 6px 18px #2c372a26}
 .rail>.paper.pop-open{display:block!important}
 .info .stamp-line,.info #cityName,.info .location,.info .coords{display:none!important}
 .info .season-box{border-top:0!important;margin-top:0!important;padding-top:0!important}
 .info .season-box>.subhead{display:flex!important}
-.scene-fabs{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:7;transition:top .2s}
-body.nav-closed .scene-fabs,body.nav-closed .rail{top:62px!important}
-.map-code{left:66px!important;top:16px!important}
-body.nav-closed .map-code{top:66px!important}
+.scene-fabs{position:absolute;left:12px;top:62px;display:flex;flex-direction:column;gap:8px;z-index:7;transition:top .2s}
+.map-code{left:66px!important;top:66px!important}
 .fab{width:42px;height:42px;border-radius:11px;border:1px solid #c8cbba;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #5564430a,0 5px 12px #414d3518;padding:0}
 .fab svg{width:22px;height:22px}
 .fab{position:relative}
@@ -53,8 +52,6 @@ body.nav-closed .map-code{top:66px!important}
   // a click on the scene or Escape closes the open popover
   document.getElementById('stage').addEventListener('pointerdown',()=>show(null));
   addEventListener('keydown',e=>{if(e.key==='Escape')show(null)});
-  // the app beside this page says whether its sidebar is closed, so its burger button is not covered
-  addEventListener('message',e=>{if(e.data&&e.data.type==='salmon-nav')document.body.classList.toggle('nav-closed',!e.data.open)});
   dispatchEvent(new Event('resize'));
 })();
 </script>
