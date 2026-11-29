@@ -12,20 +12,26 @@
 .info .season-box{border-top:0!important;margin-top:0!important;padding-top:0!important}
 .info .season-box>.subhead{display:flex!important}
 .scene-fabs{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:7;transition:top .2s}
-body.nav-closed .scene-fabs,body.nav-closed .rail{top:60px!important}
+body.nav-closed .scene-fabs,body.nav-closed .rail{top:62px!important}
 .map-code{left:66px!important;top:16px!important}
-body.nav-closed .map-code{top:64px!important}
+body.nav-closed .map-code{top:66px!important}
 .fab{width:42px;height:42px;border-radius:11px;border:1px solid #c8cbba;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #5564430a,0 5px 12px #414d3518;padding:0}
 .fab svg{width:22px;height:22px}
+.fab{position:relative}
 .fab:hover{background:#f3f0e2}
+.fab::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translate(-4px,-50%);white-space:nowrap;
+  background:#2f3a33;color:#fbf9f0;font:500 12px/1 var(--sans);padding:7px 9px;border-radius:7px;box-shadow:0 4px 12px #1f292233;
+  opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;z-index:9}
+.fab:hover::after,.fab:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+.fab[aria-expanded=true]::after{opacity:0!important}
 .fab[aria-expanded=true],.fab[aria-pressed=true]{background:#36594d;color:#fff;border-color:#36594d}
 .fab:focus-visible{outline:2px solid #36594d;outline-offset:2px}
 </style>
 <div class="scene-fabs" role="toolbar" aria-label="Scene panels">
-  <button class="fab" id="fabSeason" aria-label="Time of year" title="Time of year" aria-expanded="false" aria-controls="seasonPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2"/></svg></button>
-  <button class="fab" id="fabLegend" aria-label="Map legend" title="Map legend" aria-expanded="false" aria-controls="legendPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
-  <button class="fab" id="fabBirds" aria-label="Birds" title="Birds: off" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c3-3.5 6-3.5 8.5-1 1.5-4 4.5-6 9.5-5.5-2.2 1.3-3.6 3.2-4.2 5.5-1 4-4.3 6.5-8.6 6.5-2.3 0-4.1-.9-5.2-2.6"/><path d="M11.5 12c-1 1.6-1 3.2.2 4.6"/><circle cx="17.2" cy="9.6" r=".6" fill="currentColor"/></svg></button>
-  <button class="fab" id="fabNotes" aria-label="Field notes" title="Field notes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5ZM20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0Z"/></svg></button>
+  <button class="fab" id="fabSeason" aria-label="Time of year" data-tip="Time of year" aria-expanded="false" aria-controls="seasonPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2"/></svg></button>
+  <button class="fab" id="fabLegend" aria-label="Map legend" data-tip="Map legend" aria-expanded="false" aria-controls="legendPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
+  <button class="fab" id="fabBirds" aria-label="Birds" data-tip="Birds: off" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="8" r="3"/><path d="m17.9 7.4 3.1 1-3 1"/><path d="M12.6 9.6C8.2 9.6 5 12.5 3.8 17.2c3.4.6 6.9-.1 9.4-2 1.9-1.5 2.7-3.4 2.5-5.3"/><path d="M7.8 13.6c1.6.3 3.2-.1 4.4-1.1"/><path d="M10 17.6v2.6M13.2 16.4v3.6"/><circle cx="15.6" cy="7.6" r=".55" fill="currentColor" stroke="none"/></svg></button>
+  <button class="fab" id="fabNotes" aria-label="Field notes" data-tip="Field notes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5ZM20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0Z"/></svg></button>
 </div>
 <script>
 (()=>{
@@ -42,7 +48,7 @@ body.nav-closed .map-code{top:64px!important}
   // birds that hunt salmon (eagle, gulls, heron): off until turned on
   const birds=document.getElementById('fabBirds');
   birds.addEventListener('click',()=>{window.salmonBirds=!window.salmonBirds;birds.setAttribute('aria-pressed',String(window.salmonBirds));
-    birds.title='Birds: '+(window.salmonBirds?'on':'off');redraw()});
+    birds.dataset.tip='Birds: '+(window.salmonBirds?'on':'off');redraw()});
   document.getElementById('fabNotes').addEventListener('click',()=>{show(null);document.getElementById('notesBtn').click()});
   // a click on the scene or Escape closes the open popover
   document.getElementById('stage').addEventListener('pointerdown',()=>show(null));

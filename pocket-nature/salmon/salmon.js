@@ -88,28 +88,42 @@ function drawSalmonRun(ctx,P2,t,hidden){
     }
     ctx.restore();
   }
-  // krill: a tiny see-through pink shrimp, side on: a curled body of shrinking segments, a tail fan, long feelers,
-  // a row of little legs paddling, and a black eye
+  // krill: a tiny, chubby pink shrimp seen side on: one smooth curled body with faint segment lines, a rounded tail
+  // fan, two short curly feelers, little nub legs, a big shiny eye and a rosy cheek
   function krill(x,y,z,dx,ph,alpha){
     if(hidden(x,y,z)>1)return;
-    const [cx,cy]=P2(x,y,z),k=ppm(x,y,z),S=Math.max(9,k*.22),a=P2(x+dx,y,z),f=a[0]>=cx?1:-1;
+    const [cx,cy]=P2(x,y,z),k=ppm(x,y,z),S=Math.max(10,k*.24),a=P2(x+dx,y,z),f=a[0]>=cx?1:-1;
     const at=(u,v)=>[cx+f*u*S,cy+v*S];
-    const body=[[.3,0,.13],[.15,.02,.125],[0,.03,.11],[-.14,.01,.095],[-.25,-.05,.08],[-.31,-.14,.065]];
-    ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.lineJoin='round';
-    const ink2='#a8473d',lw=Math.max(.5,S*.035);
-    // feelers and legs behind the body
-    ctx.strokeStyle=ink2;ctx.lineWidth=lw;
-    for(const [ex,ey] of [[.82,-.3],[.78,-.12]]){ctx.beginPath();ctx.moveTo(...at(.38,-.04));ctx.quadraticCurveTo(...at(.58,-.16),...at(ex,ey));ctx.stroke()}
-    for(let i=0;i<4;i++){const u=.2-i*.11,sw=Math.sin(ph+i*.9)*.05;ctx.beginPath();ctx.moveTo(...at(u,.1));ctx.lineTo(...at(u-.03+sw,.24));ctx.stroke()}
-    // tail fan
-    const t0=at(-.33,-.18);ctx.beginPath();ctx.moveTo(...at(-.31,-.14));ctx.lineTo(...at(-.43,-.27));ctx.lineTo(...at(-.24,-.27));ctx.closePath();
-    ctx.fillStyle='#f6a08f';ctx.fill();ctx.stroke();
-    // body segments, tail to head
-    for(let i=body.length-1;i>=0;i--){const [u,v,r]=body[i],q=at(u,v);ctx.beginPath();ctx.ellipse(q[0],q[1],r*S*1.15,r*S,0,0,6.283);
-      ctx.fillStyle=i===0?'#f7917c':'#f39a86';ctx.fill();ctx.strokeStyle=ink2;ctx.lineWidth=lw;ctx.stroke()}
-    // a shine along the back, and the eye
-    ctx.beginPath();ctx.moveTo(...at(.22,-.08));ctx.quadraticCurveTo(...at(0,-.06),...at(-.18,-.07));ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=Math.max(.6,S*.04);ctx.stroke();
-    const e=at(.36,-.05);ctx.beginPath();ctx.arc(e[0],e[1],Math.max(.9,S*.055),0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
+    // the body's spine, head to tail, with its half-thickness: a plump curl
+    const spine=[[.27,0,.17],[.13,-.03,.16],[-.02,-.04,.14],[-.15,-.01,.115],[-.24,.06,.09],[-.27,.15,.065]];   // back arched, tail tucked under
+    const side=sgn=>spine.map(([u,v,r],i)=>{const [u0,v0]=spine[Math.max(0,i-1)],[u1,v1]=spine[Math.min(spine.length-1,i+1)];
+      const tx=u1-u0,ty=v1-v0,l=Math.hypot(tx,ty)||1;return [u-ty/l*r*sgn,v+tx/l*r*sgn]});
+    const top=side(1),bottom=side(-1).reverse();
+    const fill='#f9a594',edge='#e07f6e',soft='rgba(214,112,98,.22)';
+    ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.lineJoin='round';const lw=Math.max(.5,S*.03);
+    // feelers: short, curly, with a dot at each tip
+    ctx.strokeStyle=edge;ctx.lineWidth=lw;
+    for(const [ex,ey,bx,by] of [[.62,-.34,.5,-.05],[.66,-.18,.52,.02]]){const sw=Math.sin(ph*.7)*.03;
+      ctx.beginPath();ctx.moveTo(...at(.36,-.06));ctx.quadraticCurveTo(...at(bx,by-.2),...at(ex,ey+sw));ctx.stroke();
+      const d=at(ex,ey+sw);ctx.beginPath();ctx.arc(d[0],d[1],Math.max(.7,S*.03),0,6.283);ctx.fillStyle=edge;ctx.fill()}
+    // three little nub legs, paddling
+    ctx.strokeStyle='#f3b2a4';ctx.lineWidth=Math.max(1,S*.05);
+    for(let i=0;i<3;i++){const u=.2-i*.11,sw=Math.sin(ph+i*1.1)*.035;ctx.beginPath();ctx.moveTo(...at(u,.12));ctx.lineTo(...at(u+sw,.2));ctx.stroke()}
+    // a rounded tail fan
+    {const q=at(-.24,.24);ctx.beginPath();ctx.ellipse(q[0],q[1],S*.09,S*.05,-f*.5,0,6.283);ctx.fillStyle='#fbb9aa';ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=lw;ctx.stroke()}
+    // the body
+    ctx.beginPath();[...top,...bottom].forEach((p,i)=>i?ctx.lineTo(...at(...p)):ctx.moveTo(...at(...p)));
+    const tip=spine.at(-1),head=spine[0];
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=lw;ctx.stroke();
+    const h=at(head[0],head[1]);ctx.beginPath();ctx.ellipse(h[0],h[1],head[2]*S*1.05,head[2]*S,0,0,6.283);ctx.fillStyle=fill;ctx.fill();
+    // faint segment lines across the back half only
+    ctx.strokeStyle=soft;ctx.lineWidth=Math.max(.5,S*.025);
+    for(let i=2;i<5;i++){const a2=at(...top[i]),b2=at(...side(-1)[i]);ctx.beginPath();ctx.moveTo(...a2);ctx.lineTo(...b2);ctx.stroke()}
+    // a shine on the back, a rosy cheek, and a big eye with a highlight
+    ctx.beginPath();ctx.moveTo(...at(.2,-.12));ctx.quadraticCurveTo(...at(.02,-.15),...at(-.13,-.1));ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=Math.max(.8,S*.045);ctx.stroke();
+    const c=at(.22,.07);ctx.beginPath();ctx.ellipse(c[0],c[1],S*.05,S*.032,0,0,6.283);ctx.fillStyle='rgba(240,110,120,.45)';ctx.fill();
+    const e=at(.31,-.04),er=Math.max(1.4,S*.065);ctx.beginPath();ctx.arc(e[0],e[1],er,0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
+    ctx.beginPath();ctx.arc(e[0]-f*er*.3,e[1]-er*.35,er*.35,0,6.283);ctx.fillStyle='#ffffff';ctx.fill();
     ctx.restore();
   }
   const colourAt=(r,q)=>{if(!r.to)return r.from||'#b9c4c8';const [a,b]=r.turn||[0,1],m=Math.max(0,Math.min(1,(q-a)/((b-a)||1)));return mix(r.from,r.to,m*m*(3-2*m))};

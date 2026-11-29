@@ -1,10 +1,21 @@
-/* The burger that reopens the sidebar: it floats over the page because there is no header. */
+/* The burger that reopens the sidebar: it floats over the page because there is no header. It matches the Salmon 3D
+   scene's floating icons (42 px rounded squares at 12 px from the edge), which sit in a column below it. */
 .floating {
   position: fixed;
-  top: 8px;
-  left: 8px;
+  top: 12px;
+  left: 12px;
   z-index: 200;
-  padding: 4px;
-  line-height: 0;
-  background: rgba(255, 255, 255, 0.92);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c8cbba;
+  border-radius: 11px;
+  background: #fffcf3;
+  color: #2f3a33;
+  box-shadow: 0 3px 0 #5564430a, 0 5px 12px #414d3518;
+}
+
+.floating:hover {
+  background: #f3f0e2;
 }

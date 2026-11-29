@@ -1,4 +1,4 @@
-import { AppShell, Burger, Container, Group, NavLink, Paper, Text, rem } from '@mantine/core';
+import { AppShell, Burger, Container, Group, NavLink, Text, rem } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import {
   IconBatteryCharging2,
@@ -74,9 +74,15 @@ const Home: NextPage = () => {
     >
       {/* No header: when the sidebar is closed, a small burger floats over the page's top-left corner. */}
       {!open && (
-        <Paper shadow="sm" radius="md" withBorder className={styles.floating}>
-          <Burger opened={false} onClick={toggle} size="sm" aria-label="Open navigation" />
-        </Paper>
+        <div className={styles.floating}>
+          <Burger
+            opened={false}
+            onClick={toggle}
+            size={18}
+            color="#2f3a33"
+            aria-label="Open navigation"
+          />
+        </div>
       )}
 
       <AppShell.Navbar p={6}>
