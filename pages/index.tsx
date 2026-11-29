@@ -1,9 +1,10 @@
 import { Container, Tabs, Title, rem } from '@mantine/core';
-import { IconBatteryCharging2, IconFish, IconWind } from '@tabler/icons-react';
+import { IconBatteryCharging2, IconFish, IconMountain, IconWind } from '@tabler/icons-react';
 import type { NextPage } from 'next';
 
 import Battery from '@/battery/Battery';
 import SalmonLifeCycle from '@/salmon/SalmonLifeCycle';
+import SalmonNature from '@/salmon/SalmonNature';
 import Speedometer from '@/speedometer/Speedometer';
 
 const iconStyle = { width: rem(30), height: rem(30) };
@@ -40,6 +41,14 @@ const Home: NextPage = () => {
               Salmon
             </Title>
           </Tabs.Tab>
+          <Tabs.Tab
+            leftSection={<IconMountain color="#2f7f6f" stroke={iconStroke} style={iconStyle} />}
+            value="salmon-3d"
+          >
+            <Title c="teal.8" order={2}>
+              Salmon 3D
+            </Title>
+          </Tabs.Tab>
         </Tabs.List>
 
         <Tabs.Panel value="battery">
@@ -52,6 +61,10 @@ const Home: NextPage = () => {
 
         <Tabs.Panel value="salmon">
           <SalmonLifeCycle />
+        </Tabs.Panel>
+
+        <Tabs.Panel value="salmon-3d">
+          <SalmonNature />
         </Tabs.Panel>
       </Tabs>
     </Container>

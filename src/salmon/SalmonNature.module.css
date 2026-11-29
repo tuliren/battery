@@ -1,0 +1,15 @@
+.frame {
+  margin-top: 16px;
+  border: 1px solid #d9d1bf;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f7f3e8;
+}
+
+.page {
+  display: block;
+  width: 100%;
+  height: min(86vh, 900px);
+  min-height: 560px;
+  border: 0;
+}
