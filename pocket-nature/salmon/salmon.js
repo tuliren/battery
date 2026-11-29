@@ -28,42 +28,73 @@ function drawSalmonRun(ctx,P2,t,hidden){
   const water=PALN.water||'#2f7f86';
   const ink='#2b2420';
 
-  // One fish lying in the horizontal plane: head at +u, a forked tail that sways more toward the back.
+  // One cartoon salmon seen from the side, drawn in screen space along the way it swims: a chubby body with a dark
+  // back and a pale belly, dorsal and pelvic fins, a forked tail that flaps, one big eye and a small smile. It always
+  // shows its side (dorsal fin up), so it reads as a fish from every angle; seen end on it is shortened, never flat.
   function fish(x,y,z,dx,dy,len,o){
-    const k=ppm(x,y,z),L=Math.max(len,SALMON.min*(o.minScale||1)/Math.max(k,1e-6)),W=L*(o.girth||.13);
-    const [sx,sy]=P2(x,y,z);if(sx<-30||sy<-30||sx>ctx.canvas.width+30||sy>ctx.canvas.height+30)return;
+    const k=ppm(x,y,z),L=Math.max(len,SALMON.min*(o.minScale||1)/Math.max(k,1e-6));
+    const [cx,cy]=P2(x,y,z);if(cx<-40||cy<-40||cx>ctx.canvas.width+40||cy>ctx.canvas.height+40)return;
     if(hidden(x,y,z)>1)return;
-    const px=-dy,py=dx,roll=o.roll||0,sway=o.sway??.16,ph=o.ph||0;
-    const at=(u,v,h=0)=>{const w=Math.sin(ph-u*3.2)*sway*L*(.55-u)*(.55-u);v=v*(1-Math.abs(roll)*.55)+w;
-      return P2(x+dx*u*L+px*v,y+dy*u*L+py*v,z+h+roll*v*.6)};
-    const prof=[[.5,0],[.47,.5],[.38,.86],[.2,1],[-.02,.95],[-.22,.64],[-.38,.26]];   // a chubby, rounded body
-    ctx.save();ctx.globalAlpha=o.alpha??1;
-    // tail
-    ctx.beginPath();ctx.moveTo(...at(-.36,W*.22));ctx.lineTo(...at(-.52,W*.78));ctx.lineTo(...at(-.46,0));ctx.lineTo(...at(-.52,-W*.78));ctx.lineTo(...at(-.36,-W*.22));ctx.closePath();
-    ctx.fillStyle=mix(o.c,ink,.25);ctx.fill();
-    // body
-    ctx.beginPath();prof.forEach(([u,w],i)=>i?ctx.lineTo(...at(u,w*W)):ctx.moveTo(...at(u,w*W)));
-    for(let i=prof.length-1;i>=0;i--)ctx.lineTo(...at(prof[i][0],-prof[i][1]*W));ctx.closePath();
-    ctx.fillStyle=o.c;ctx.fill();
-    const close=k*L>14;
-    ctx.lineWidth=Math.max(.35*UPX,Math.min(1.1*UPX,k*L*.025));ctx.strokeStyle=mix(o.c,ink,.55);ctx.stroke();
-    if(close){
-      // a darker back, the lateral line and, on a parr or smolt, a row of oval marks
-      ctx.beginPath();for(let u=.42;u>=-.36;u-=.06){const q=at(u,W*.05);u>.41?ctx.moveTo(...q):ctx.lineTo(...q)}
-      ctx.strokeStyle=o.back||mix(o.c,'#29424a',.45);ctx.lineWidth=Math.max(.5*UPX,W*k*.55);ctx.lineCap='round';ctx.stroke();
-      if(o.parr)for(let i=0;i<6;i++){const u=.28-i*.1,q=at(u,W*.55),r=W*k*.22;ctx.beginPath();ctx.ellipse(q[0],q[1],r*1.25,r,0,0,6.283);ctx.fillStyle='rgba(60,70,80,.45)';ctx.fill();
-        const q2=at(u,-W*.55);ctx.beginPath();ctx.ellipse(q2[0],q2[1],r*1.25,r,0,0,6.283);ctx.fill()}
-      if(o.yolk){const q=at(.12,0,-.01),r=W*k*1.05;ctx.beginPath();ctx.ellipse(q[0],q[1]+r*.3,r*1.3,r,0,0,6.283);ctx.fillStyle='#f39a3d';ctx.fill();ctx.strokeStyle='#b4612c';ctx.lineWidth=.4*UPX;ctx.stroke()}
+    const h=P2(x+dx*L/2,y+dy*L/2,z),b=P2(x-dx*L/2,y-dy*L/2,z);
+    let ux=h[0]-b[0],uy=h[1]-b[1];const sl=Math.hypot(ux,uy)||1;ux/=sl;uy/=sl;
+    const S=Math.max(sl,.62*L*k);                                   // length on screen, in pixels
+    if(S<1.5)return;
+    let vx=-uy,vy=ux;if(vy>0){vx=-vx;vy=-vy}                        // "up" on the fish: always toward the top of the screen
+    const tilt=(o.roll||0)*.7,ct=Math.cos(tilt),st=Math.sin(tilt);   // a leaping or digging fish tips over
+    const ph=o.ph||0,flap=Math.sin(ph),bend=(o.sway??.16)*.35;
+    const H=(o.girth??.2)/.2;                                        // body depth, 1 = a plump salmon
+    const at=(u,w)=>{w=w*H+Math.sin(ph-u*4)*bend*.08*(.5-u);
+      const a=u*ct-w*st,c=u*st+w*ct;return [cx+(ux*a+vx*c)*S,cy+(uy*a+vy*c)*S]};
+    const path=(p)=>{ctx.beginPath();p.forEach(([u,w],i)=>i?ctx.lineTo(...at(u,w)):ctx.moveTo(...at(u,w)));ctx.closePath()};
+    const back=o.back||mix(o.c,'#26404d',.5),belly=mix(o.c,'#fff8ec',.55),fin=mix(o.c,'#3a2a24',.32),line=mix(o.c,ink,.62);
+    const lw=Math.max(.45*UPX,Math.min(1.4*UPX,S*.022));
+    ctx.save();ctx.globalAlpha=o.alpha??1;ctx.lineJoin='round';ctx.lineWidth=lw;ctx.strokeStyle=line;
+    // tail: two rounded lobes that open and close as it beats
+    const tl=.16+.05*flap,tw=.15+.03*Math.cos(ph);
+    path([[-.34,.05],[-.38-tl,tw],[-.44-tl*.6,.01],[-.38-tl,-tw],[-.34,-.05]]);ctx.fillStyle=fin;ctx.fill();ctx.stroke();
+    // dorsal and pelvic fins behind the body
+    path([[.06,.17],[-.02,.29],[-.1,.27],[-.14,.14]]);ctx.fillStyle=fin;ctx.fill();ctx.stroke();
+    if(S>16){path([[-.2,.09],[-.24,.15],[-.27,.08]]);ctx.fill();ctx.stroke()}
+    path([[0,-.15],[-.08,-.25],[-.13,-.13]]);ctx.fill();ctx.stroke();
+    // the body
+    const top=[[.5,.0],[.47,.08],[.4,.15],[.27,.2],[.1,.21],[-.08,.18],[-.22,.12],[-.34,.06]];
+    const bot=[[-.34,-.05],[-.22,-.1],[-.04,-.16],[.16,-.17],[.32,-.13],[.43,-.07]];
+    path([...top,...bot]);ctx.fillStyle=o.c;ctx.fill();
+    ctx.save();ctx.clip();
+    // a dark back and a pale belly give it roundness; seen from close, a soft shine along the back
+    path([[.6,.3],[.6,.06],[.3,.08],[.05,.09],[-.2,.05],[-.5,.02],[-.5,.3]]);ctx.fillStyle=back;ctx.fill();
+    path([[.6,-.3],[.6,-.04],[.3,-.08],[.05,-.1],[-.2,-.07],[-.5,-.05],[-.5,-.3]]);ctx.fillStyle=belly;ctx.fill();
+    if(S>14){ctx.beginPath();ctx.moveTo(...at(.3,.14));ctx.quadraticCurveTo(...at(.08,.2),...at(-.14,.14));ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=Math.max(.8,S*.035);ctx.lineCap='round';ctx.stroke()}
+    if(o.parr&&S>12)for(let i=0;i<5;i++){const q=at(.2-i*.11,.02);ctx.beginPath();ctx.ellipse(q[0],q[1],S*.026,S*.06,Math.atan2(vy,vx)+Math.PI/2+tilt,0,6.283);ctx.fillStyle='rgba(55,62,72,.4)';ctx.fill()}
+    if(o.spots&&S>18)for(let i=0;i<6;i++){const q=at(.15-i*.08,.12+.03*(i%2));ctx.beginPath();ctx.arc(q[0],q[1],Math.max(.6,S*.012),0,6.283);ctx.fillStyle='rgba(30,30,36,.55)';ctx.fill()}
+    // a rosy cheek and the gill line
+    if(S>14){const q=at(.3,-.05);ctx.beginPath();ctx.ellipse(q[0],q[1],S*.05,S*.032,0,0,6.283);ctx.fillStyle='rgba(244,128,128,.5)';ctx.fill()}
+    ctx.restore();
+    path([...top,...bot]);ctx.lineWidth=lw;ctx.strokeStyle=line;ctx.stroke();
+    if(S>12){ctx.beginPath();ctx.moveTo(...at(.25,.15));ctx.quadraticCurveTo(...at(.2,.02),...at(.25,-.12));ctx.lineWidth=lw*.8;ctx.stroke()}
+    // pectoral fin
+    if(S>12){path([[.16,-.06],[.04,-.12],[.06,-.03]]);ctx.fillStyle=fin;ctx.fill();ctx.lineWidth=lw*.8;ctx.stroke()}
+    // yolk sac under an alevin
+    if(o.yolk){const q=at(.12,-.17);ctx.beginPath();ctx.ellipse(q[0],q[1],S*.2,S*.12,Math.atan2(uy,ux),0,6.283);ctx.fillStyle='#f6a04a';ctx.fill();ctx.strokeStyle='#b4612c';ctx.lineWidth=lw;ctx.stroke();
+      const g=at(.06,-.13);ctx.beginPath();ctx.arc(g[0],g[1],S*.035,0,6.283);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fill()}
+    // the face: one big eye with a highlight, and a small smile
+    if(S>7){
+      const e=at(.33,.05),er=Math.max(1.1,S*.07);
+      ctx.beginPath();ctx.arc(e[0],e[1],er,0,6.283);ctx.fillStyle='#fffdf6';ctx.fill();ctx.lineWidth=Math.max(.35*UPX,er*.2);ctx.strokeStyle=line;ctx.stroke();
+      const p=at(.345,.045);ctx.beginPath();ctx.arc(p[0],p[1],er*.6,0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
+      if(S>14){ctx.beginPath();ctx.arc(p[0]-er*.25,p[1]-er*.28,er*.24,0,6.283);ctx.fillStyle='#ffffff';ctx.fill()}
+      if(S>18){ctx.beginPath();ctx.moveTo(...at(.47,-.035));ctx.quadraticCurveTo(...at(.43,-.075),...at(.39,-.05));ctx.lineWidth=Math.max(.5,lw*.9);ctx.strokeStyle=line;ctx.lineCap='round';ctx.stroke()}
     }
-    if(k*L>9){
-      // big round eyes with a highlight: the cartoon face
-      for(const side of [1,-1]){
-        const e=at(.33,side*W*.5,.01),er=Math.max(.9,W*k*.26);
-        ctx.beginPath();ctx.arc(e[0],e[1],er,0,6.283);ctx.fillStyle='#fffdf6';ctx.fill();ctx.lineWidth=Math.max(.3*UPX,er*.18);ctx.strokeStyle=mix(o.c,ink,.6);ctx.stroke();
-        ctx.beginPath();ctx.arc(e[0],e[1],er*.58,0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
-        ctx.beginPath();ctx.arc(e[0]-er*.22,e[1]-er*.24,er*.22,0,6.283);ctx.fillStyle='#ffffff';ctx.fill();
-      }
-    }
+    ctx.restore();
+  }
+  // krill: a little curled pink shrimp with a dot of an eye
+  function krill(x,y,z,dx,ph,alpha){
+    const [cx,cy]=P2(x,y,z),k=ppm(x,y,z),S=Math.max(5,k*.25);if(hidden(x,y,z)>1)return;
+    const dir=dx>=0?1:-1,kick=Math.sin(ph)*.15;
+    ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(cx,cy,S*.42,Math.PI*(dir>0?.95:.05)+kick,Math.PI*(dir>0?2.15:-1.15)+kick,dir<0);
+    ctx.strokeStyle='#e8715f';ctx.lineWidth=S*.32;ctx.stroke();ctx.strokeStyle='#f6a08f';ctx.lineWidth=S*.14;ctx.stroke();
+    ctx.beginPath();ctx.arc(cx+dir*S*.36,cy-S*.22,Math.max(.7,S*.07),0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
     ctx.restore();
   }
   const colourAt=(r,q)=>{if(!r.to)return r.from||'#b9c4c8';const [a,b]=r.turn||[0,1],m=Math.max(0,Math.min(1,(q-a)/((b-a)||1)));return mix(r.from,r.to,m*m*(3-2*m))};
@@ -85,7 +116,8 @@ function drawSalmonRun(ctx,P2,t,hidden){
       if(inWater(x,y)<.15)continue;
       const wl=level(x,y),bed=ground(x,y),d=Math.max(.05,Math.min(r.depth??.35,(wl-bed)*.5));
       const fade=r.mode==='loop'?1:Math.min(1,s/8,(len-s)/8);
-      fish(x,y,wl-d,dx,dy,(r.size||.7)*F.s,{c:submerge(colourAt(r,s/len),d),back:r.back&&submerge(r.back,d),ph:t*(r.beat||7)+F.ph,alpha:.95*fade,parr:r.parr,girth:r.girth??.2,minScale:r.minScale});
+      if(r.krill){krill(x,y,wl-d,dx,t*(r.beat||7)+F.ph,.9*fade);continue}
+      fish(x,y,wl-d,dx,dy,(r.size||.7)*F.s,{c:submerge(colourAt(r,s/len),d),back:r.back&&submerge(r.back,d),ph:t*(r.beat||7)+F.ph,alpha:.95*fade,parr:r.parr,spots:r.spots,girth:r.girth??.2,minScale:r.minScale});
     }
   }
 
@@ -123,7 +155,7 @@ function drawSalmonRun(ctx,P2,t,hidden){
     if(dig>.05){const [sx,sy]=P2(R.x-dx*.4,R.y-dy*.4,z);ctx.save();ctx.globalAlpha=.35*dig;ctx.fillStyle='#b49a72';ctx.beginPath();ctx.ellipse(sx,sy,Math.max(3,k*(.6+dig*.6)),Math.max(1.5,k*(.3+dig*.3)),0,0,6.283);ctx.fill();ctx.restore()}
     const hold=Math.sin(t*.7+i)*.12;
     fish(R.x+dx*hold,R.y+dy*hold,z,dx,dy,.72,{c:submerge(R.female||'#9c3f3a',d),ph:t*(4+dig*9)+i,roll:dig*.9,sway:.12+dig*.2});
-    fish(R.x+px*.42-dx*.2+dx*hold,R.y+py*.42-dy*.2+dy*hold,z,dx,dy,.8,{c:submerge(R.male||'#7d2c2f',d),ph:t*4+i+1.3,sway:.1,girth:.15});
+    fish(R.x+px*.42-dx*.2+dx*hold,R.y+py*.42-dy*.2+dy*hold,z,dx,dy,.8,{c:submerge(R.male||'#7d2c2f',d),ph:t*4+i+1.3,sway:.1,girth:.24,back:submerge('#3e4a3c',d)});
   }
 
   // eggs in the gravel, alevins with their yolk sacs, fry darting over them

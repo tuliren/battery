@@ -46,14 +46,14 @@ salmon = {
     'minPixels': 11,
     'routes': [
         {'id': 'run', 'mode': 'run', 'path': pts(adult), 'count': 22, 'speed': 2.4, 'spread': 5, 'size': 1.3, 'gap': 50,
-         'from': '#c9d3d8', 'to': '#d4473b', 'turn': [(sea_len - 70) / adult_len, (sea_len + 30) / adult_len], 'depth': .45,
+         'from': '#c9d3d8', 'to': '#d4473b', 'turn': [(sea_len - 70) / adult_len, (sea_len + 30) / adult_len], 'depth': .45, 'spots': True,
          'seasons': {ALL: 1, WINTER: 1, SPRING: .1, DRY: 0}},
         {'id': 'bay', 'mode': 'loop', 'path': pts(ring(bay_c[0] - 4, bay_c[1] + 4, 20, 12)), 'count': 7, 'speed': 1.2, 'spread': 6,
          'size': 1.3, 'from': '#c98a80', 'depth': .5, 'wander': 1.5, 'seasons': {ALL: 1, WINTER: 1, SPRING: .3, DRY: 0}},
         {'id': 'ocean', 'mode': 'loop', 'path': pts(ring(ocean_c[0] - 6, ocean_c[1] - 4, 36, 22)), 'count': 12, 'speed': 2.6,
-         'spread': 12, 'size': 1.3, 'from': '#c6d1d8', 'back': '#2f5d73', 'depth': .8, 'wander': 2.5, 'seasons': {'*': 1}},
+         'spread': 12, 'size': 1.3, 'from': '#c6d1d8', 'back': '#2f5d73', 'spots': True, 'depth': .8, 'wander': 2.5, 'seasons': {'*': 1}},
         {'id': 'krill', 'mode': 'loop', 'path': pts(ring(ocean_c[0] + 18, ocean_c[1] + 12, 16, 9, 8)), 'count': 34, 'speed': 1.6,
-         'spread': 8, 'size': .3, 'from': '#f08a74', 'depth': .4, 'wander': 1, 'minScale': .38, 'beat': 13, 'girth': .2,
+         'spread': 8, 'size': .3, 'from': '#f08a74', 'depth': .4, 'wander': 1, 'beat': 9, 'krill': True,
          'seasons': {'*': 1}},
         {'id': 'smolts', 'mode': 'run', 'path': pts(smolt), 'count': 26, 'speed': 1.7, 'spread': 4, 'size': .6, 'gap': 30,
          'from': '#c8c09c', 'to': '#d9e1e4', 'turn': [.6, .85], 'parr': True, 'minScale': .6, 'beat': 10,
@@ -79,14 +79,14 @@ salmon = {
         {'n': 1, 'kind': 'buoy', 'x': r1(bay_c[0] - 4), 'y': r1(bay_c[1] + 22)},
         {'n': 2, 'kind': 'sign', 'x': r1(at(L.FALLS_S)[0] - 30), 'y': r1(L.ROW + 16)},
         {'n': 3, 'kind': 'sign', 'x': r1(at(L.S_EGGS)[0] - 12), 'y': r1(L.ROW + 19)},
-        {'n': 4, 'kind': 'sign', 'x': r1(at(L.S_HATCH)[0] - 12), 'y': r1(-L.ROW - 19)},
+        {'n': 4, 'kind': 'sign', 'x': r1(at(L.S_HATCH)[0] - 26), 'y': r1(-L.ROW - 19)},
         {'n': 5, 'kind': 'sign', 'x': r1(L.LAGOON[0] + 10), 'y': r1(-L.ROW - L.LAGOON[3] - 8)},
         {'n': 6, 'kind': 'buoy', 'x': r1(ocean_c[0] + 8), 'y': r1(ocean_c[1] - 30)},
     ],
     'logs': [{'x': r1(L.LAGOON[0] - 22), 'y': r1(L.LAGOON[1] + 10), 'a': 20, 'len': 14}, {'x': r1(L.LAGOON[0] + 25), 'y': r1(L.LAGOON[1] - 8), 'a': -35, 'len': 10}],
 }
 
-def cam(stop, zoom, yaw=-80, pitch=36, dz=0):
+def cam(stop, zoom, yaw=-80, pitch=50, dz=0):
     x, y = L.STOPS[stop]
     return {'x': round(x), 'y': round(y), 'z': round(L.level(L.S_EGGS) if stop == 'eggs' else L.level(L.S_HATCH) if stop == 'hatch' else 6 if stop == 'river' else 1) + dz,
             'yaw': yaw, 'pitch': pitch, 'zoom': zoom}

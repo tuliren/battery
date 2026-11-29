@@ -152,15 +152,15 @@ def main():
     # ---- trees in the woods (a few conifers on the outer hills), bushes on the banks come from the engine itself
     rng = np.random.default_rng(7); trees = []
     pwood = prep(wood.intersection(SQ)); conif = prep(unary_union([north_wood, south_wood, east_wood]))
-    sp = 7.0
+    sp = 10.0                                                      # fewer, larger trees: plants are most of the drawing time
     for yy in np.arange(-half + sp / 2, half, sp):
         for xx in np.arange(-half + sp / 2, half, sp):
             x, y = xx + rng.uniform(-.42, .42) * sp, yy + rng.uniform(-.42, .42) * sp
             if pwood.contains(Point(x, y)):
                 kind = 'conifer' if conif.contains(Point(x, y)) and rng.random() < .55 else 'wood'
-                trees.append([round(x, 1), round(y, 1), kind, round(float(rng.uniform(.8, 1.25)), 2)])
+                trees.append([round(x, 1), round(y, 1), kind, round(float(rng.uniform(1.15, 1.6)), 2)])
     # lone trees and shrubs on the meadow
-    for _ in range(260):
+    for _ in range(90):
         x, y = rng.uniform(-90, 255), rng.uniform(-255, 255)
         p = Point(x, y)
         if water_u.buffer(4).contains(p) or wood.contains(p) or any(LineString(t).distance(p) < 3 for t in trails): continue
