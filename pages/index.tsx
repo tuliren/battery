@@ -21,7 +21,7 @@ interface Toy {
   label: string;
   colour: string;
   Icon: TablerIcon;
-  Page: FC;
+  Page: FC<{ navOpen?: boolean }>;
   // full-bleed pages fill the whole area beside the sidebar, with no padding
   fullBleed?: boolean;
 }
@@ -102,7 +102,7 @@ const Home: NextPage = () => {
 
       <AppShell.Main>
         {toy.fullBleed ? (
-          <toy.Page />
+          <toy.Page navOpen={open} />
         ) : (
           <Container size="lg" py="md">
             <toy.Page />

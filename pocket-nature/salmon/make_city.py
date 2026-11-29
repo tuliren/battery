@@ -137,7 +137,7 @@ city = {
     },
     'salmon': salmon,
     'cameras': {
-        'iso': {'x': 10, 'y': 0, 'z': 6, 'yaw': -80, 'pitch': 38, 'zoom': .42},
+        'iso': {'x': 10, 'y': 0, 'z': 6, 'yaw': -80, 'pitch': 38, 'zoom': .47},
         'rimReveal': {'x': 0, 'y': 0, 'z': 6, 'yaw': -68, 'pitch': 46, 'zoom': .46},
         'bird': {'x': 0, 'y': 0, 'z': 6, 'yaw': -90, 'pitch': 72, 'zoom': .38},
     },

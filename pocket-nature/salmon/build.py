@@ -44,6 +44,8 @@ def main():
     default_nav = open(os.path.join(a.skill, 'assets', 'nature', 'navigation.js'), encoding='utf-8').read()
     swap(default_nav, open(os.path.join(HERE, 'navigation.js'), encoding='utf-8').read())
     swap('<button class="tool" id="pan" aria-label="Pan" aria-pressed="false">Pan</button>', '')
+    # the page chrome: no header or footer; time of year, legend and notes open from floating icons (chrome.html)
+    swap('</body></html>', open(os.path.join(HERE, 'chrome.html'), encoding='utf-8').read() + '</body></html>')
     open(a.out, 'w', encoding='utf-8').write(html)
     print(f'Added salmon to {os.path.relpath(a.out, ROOT)} ({len(html) // 1024} KB)')
 

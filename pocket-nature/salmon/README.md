@@ -20,6 +20,8 @@ The built page is `public/salmon-3d.html`; `src/salmon/SalmonNature.tsx` embeds 
   salmon config).
 - `salmon.js`: the salmon add-on: swimming routes, leaps, spawning pairs, eggs, alevins and fry, the bear, the hunting birds (eagle, gulls, heron), the logs,
   and the numbered buoys and signposts.
+- `chrome.html`: the page chrome: no header or footer; time of year, map legend and field notes open as popovers from
+  floating icons at the top left.
 - `navigation.js`: drag or one finger pans; right-drag, Shift-drag or two fingers turn about the view centre.
 - `build.py`: runs the skill's Pocket Nature build, then joins `salmon.js` to the engine, swaps in `navigation.js`, and removes the real-place
   text (coordinates, map credits).
