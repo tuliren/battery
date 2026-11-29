@@ -1,4 +1,4 @@
-import { Container, MantineProvider } from '@mantine/core';
+import { MantineProvider } from '@mantine/core';
 import '@mantine/core/styles.css';
 import PlausibleProvider from 'next-plausible';
 import type { AppProps } from 'next/app';
@@ -20,9 +20,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
 
       <PlausibleProvider domain="battery.liren.dev" enabled={enableAnalytics}>
         <MantineProvider>
-          <Container size="xl">
-            <Component {...pageProps} />
-          </Container>
+          <Component {...pageProps} />
         </MantineProvider>
       </PlausibleProvider>
     </>
