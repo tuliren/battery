@@ -1,0 +1,1401 @@
+{
+ "name": "Salmon Creek",
+ "title": "Salmon Creek · the salmon life cycle",
+ "region": "An imaginary Pacific creek",
+ "place": "Six stops, round and round",
+ "timezone": "America/Los_Angeles",
+ "seasonLabel": "Time of year",
+ "palette": {
+  "water": "#3aa6b0",
+  "shallow": "#a6e0d2",
+  "deep": "#1d6f8c",
+  "foam": "#f3fbf7",
+  "waterInk": "#2a6a74",
+  "fallsBody": "#d6efea",
+  "fallsWhite": "#ffffff",
+  "churn": "#eef6f3",
+  "scrub": "#8fb35c",
+  "grass": "#b4d26f",
+  "wood": "#4f8f4a",
+  "path": "#f1e2bd",
+  "road": "#d6c9ad",
+  "shadow": "#4e5a72",
+  "light": "#fff3d2",
+  "snow": "#ffffff"
+ },
+ "terrain": {
+  "ground": [
+   "#a3c766",
+   "#b6d273",
+   "#c9da84",
+   "#ddd9a0"
+  ],
+  "rock": [
+   "#8e8678",
+   "#aaa08c",
+   "#c4b9a2",
+   "#dbd1ba"
+  ],
+  "facet": 0,
+  "bedAlpha": 0.0,
+  "crackAlpha": 0.0,
+  "stipple": 0.3,
+  "deepAt": 4,
+  "castShade": 0.55,
+  "shoreSlope": 0.25,
+  "shoreReach": 6,
+  "pathWidth": 1.6,
+  "reflect": 0.5,
+  "calmStreaks": true,
+  "riparian": {
+   "colour": "#7fae55",
+   "reach": 12,
+   "mix": 0.5
+  },
+  "treeColours": [
+   "#3f8a4c",
+   "#4f9a4e",
+   "#68a94f",
+   "#3b7f58",
+   "#86b552",
+   "#57a05a"
+  ],
+  "fallsAt": 0.5,
+  "fallsDrop": 2.5,
+  "foamReach": 10,
+  "mistSpacing": 6
+ },
+ "plants": {
+  "shrub": {
+   "h": 1.4,
+   "r": 1.3,
+   "cols": [
+    "#79a84f",
+    "#6b9c49",
+    "#8fbb5c"
+   ]
+  },
+  "conifer": {
+   "cols": [
+    "#2f6f4f",
+    "#367a52",
+    "#2b6447"
+   ]
+  }
+ },
+ "labels": {
+  "kinds": [],
+  "named": true,
+  "hide": [],
+  "extra": [
+   {
+    "x": -165,
+    "y": 134,
+    "name": "1 · Into the bay",
+    "kind": "place"
+   },
+   {
+    "x": 0,
+    "y": 126,
+    "name": "2 · Up the river",
+    "kind": "place"
+   },
+   {
+    "x": 150,
+    "y": 126,
+    "name": "3 · Laying eggs",
+    "kind": "place"
+   },
+   {
+    "x": 150,
+    "y": -130,
+    "name": "4 · Hatching",
+    "kind": "place"
+   },
+   {
+    "x": 0,
+    "y": -130,
+    "name": "5 · Off to sea",
+    "kind": "place"
+   },
+   {
+    "x": -165,
+    "y": -140,
+    "name": "6 · Ocean life",
+    "kind": "place"
+   },
+   {
+    "x": -215,
+    "y": 210,
+    "name": "Pacific Ocean",
+    "kind": "place"
+   }
+  ]
+ },
+ "salmon": {
+  "minPixels": 11,
+  "routes": [
+   {
+    "id": "run",
+    "mode": "run",
+    "path": [
+     [
+      -155.0,
+      -80.0
+     ],
+     [
+      -176,
+      -40
+     ],
+     [
+      -180,
+      20
+     ],
+     [
+      -176,
+      70
+     ],
+     [
+      -161.0,
+      104.0
+     ],
+     [
+      -139.7,
+      100.0
+     ],
+     [
+      -100.0,
+      100.0
+     ],
+     [
+      -96.0,
+      100.0
+     ],
+     [
+      -92.0,
+      100.0
+     ],
+     [
+      -88.0,
+      100.0
+     ],
+     [
+      -84.0,
+      100.0
+     ],
+     [
+      -80.0,
+      100.0
+     ],
+     [
+      -76.0,
+      100.0
+     ],
+     [
+      -72.0,
+      100.0
+     ],
+     [
+      -68.0,
+      100.0
+     ],
+     [
+      -64.0,
+      100.0
+     ],
+     [
+      -60.0,
+      100.0
+     ],
+     [
+      -56.0,
+      100.0
+     ],
+     [
+      -52.0,
+      100.0
+     ],
+     [
+      -48.0,
+      100.0
+     ],
+     [
+      -44.0,
+      100.0
+     ],
+     [
+      -40.0,
+      100.0
+     ],
+     [
+      -36.0,
+      100.0
+     ],
+     [
+      -32.0,
+      100.0
+     ],
+     [
+      -28.0,
+      100.0
+     ],
+     [
+      -24.0,
+      100.0
+     ],
+     [
+      -20.0,
+      100.0
+     ],
+     [
+      -16.0,
+      100.0
+     ],
+     [
+      -12.0,
+      100.0
+     ],
+     [
+      -8.0,
+      100.0
+     ],
+     [
+      -4.0,
+      100.0
+     ],
+     [
+      0.0,
+      100.0
+     ],
+     [
+      4.0,
+      100.0
+     ],
+     [
+      8.0,
+      100.0
+     ],
+     [
+      12.0,
+      100.0
+     ],
+     [
+      16.0,
+      100.0
+     ],
+     [
+      20.0,
+      100.0
+     ],
+     [
+      24.0,
+      100.0
+     ],
+     [
+      28.0,
+      100.0
+     ],
+     [
+      32.0,
+      100.0
+     ],
+     [
+      36.0,
+      100.0
+     ],
+     [
+      40.0,
+      100.0
+     ],
+     [
+      44.0,
+      100.0
+     ],
+     [
+      48.0,
+      100.0
+     ],
+     [
+      52.0,
+      100.0
+     ],
+     [
+      56.0,
+      100.0
+     ],
+     [
+      60.0,
+      100.0
+     ],
+     [
+      64.0,
+      100.0
+     ],
+     [
+      68.0,
+      100.0
+     ],
+     [
+      72.0,
+      100.0
+     ],
+     [
+      76.0,
+      100.0
+     ],
+     [
+      80.0,
+      100.0
+     ],
+     [
+      84.0,
+      100.0
+     ],
+     [
+      88.0,
+      100.0
+     ],
+     [
+      92.0,
+      100.0
+     ],
+     [
+      96.0,
+      100.0
+     ],
+     [
+      100.0,
+      100.0
+     ],
+     [
+      104.0,
+      100.0
+     ],
+     [
+      108.0,
+      100.0
+     ],
+     [
+      112.0,
+      100.0
+     ],
+     [
+      116.0,
+      100.0
+     ],
+     [
+      120.0,
+      100.0
+     ],
+     [
+      124.0,
+      100.0
+     ],
+     [
+      128.0,
+      100.0
+     ],
+     [
+      132.0,
+      100.0
+     ],
+     [
+      136.0,
+      100.0
+     ]
+    ],
+    "count": 22,
+    "speed": 2.4,
+    "spread": 5,
+    "size": 1.3,
+    "gap": 50,
+    "from": "#c9d3d8",
+    "to": "#d4473b",
+    "turn": [
+     0.31074224324671984,
+     0.5261352922321199
+    ],
+    "depth": 0.45,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0.1,
+     "dry": 0
+    }
+   },
+   {
+    "id": "bay",
+    "mode": "loop",
+    "path": [
+     [
+      -149.0,
+      112.0
+     ],
+     [
+      -152.8,
+      119.1
+     ],
+     [
+      -162.8,
+      123.4
+     ],
+     [
+      -175.2,
+      123.4
+     ],
+     [
+      -185.2,
+      119.1
+     ],
+     [
+      -189.0,
+      112.0
+     ],
+     [
+      -185.2,
+      104.9
+     ],
+     [
+      -175.2,
+      100.6
+     ],
+     [
+      -162.8,
+      100.6
+     ],
+     [
+      -152.8,
+      104.9
+     ]
+    ],
+    "count": 7,
+    "speed": 1.2,
+    "spread": 6,
+    "size": 1.3,
+    "from": "#c98a80",
+    "depth": 0.5,
+    "wander": 1.5,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0.3,
+     "dry": 0
+    }
+   },
+   {
+    "id": "ocean",
+    "mode": "loop",
+    "path": [
+     [
+      -135.0,
+      -114.0
+     ],
+     [
+      -141.9,
+      -101.1
+     ],
+     [
+      -159.9,
+      -93.1
+     ],
+     [
+      -182.1,
+      -93.1
+     ],
+     [
+      -200.1,
+      -101.1
+     ],
+     [
+      -207.0,
+      -114.0
+     ],
+     [
+      -200.1,
+      -126.9
+     ],
+     [
+      -182.1,
+      -134.9
+     ],
+     [
+      -159.9,
+      -134.9
+     ],
+     [
+      -141.9,
+      -126.9
+     ]
+    ],
+    "count": 12,
+    "speed": 2.6,
+    "spread": 12,
+    "size": 1.3,
+    "from": "#c6d1d8",
+    "back": "#2f5d73",
+    "depth": 0.8,
+    "wander": 2.5,
+    "seasons": {
+     "*": 1
+    }
+   },
+   {
+    "id": "krill",
+    "mode": "loop",
+    "path": [
+     [
+      -131.0,
+      -98.0
+     ],
+     [
+      -135.7,
+      -91.6
+     ],
+     [
+      -147.0,
+      -89.0
+     ],
+     [
+      -158.3,
+      -91.6
+     ],
+     [
+      -163.0,
+      -98.0
+     ],
+     [
+      -158.3,
+      -104.4
+     ],
+     [
+      -147.0,
+      -107.0
+     ],
+     [
+      -135.7,
+      -104.4
+     ]
+    ],
+    "count": 34,
+    "speed": 1.6,
+    "spread": 8,
+    "size": 0.3,
+    "from": "#f08a74",
+    "depth": 0.4,
+    "wander": 1,
+    "minScale": 0.38,
+    "beat": 13,
+    "girth": 0.2,
+    "seasons": {
+     "*": 1
+    }
+   },
+   {
+    "id": "smolts",
+    "mode": "run",
+    "path": [
+     [
+      104.0,
+      -100.0
+     ],
+     [
+      100.0,
+      -100.0
+     ],
+     [
+      96.0,
+      -100.0
+     ],
+     [
+      92.0,
+      -100.0
+     ],
+     [
+      88.0,
+      -100.0
+     ],
+     [
+      84.0,
+      -100.0
+     ],
+     [
+      80.0,
+      -100.0
+     ],
+     [
+      76.0,
+      -100.0
+     ],
+     [
+      72.0,
+      -100.0
+     ],
+     [
+      68.0,
+      -100.0
+     ],
+     [
+      64.0,
+      -100.0
+     ],
+     [
+      60.0,
+      -100.0
+     ],
+     [
+      56.0,
+      -100.0
+     ],
+     [
+      52.0,
+      -100.0
+     ],
+     [
+      48.0,
+      -100.0
+     ],
+     [
+      44.0,
+      -100.0
+     ],
+     [
+      40.0,
+      -100.0
+     ],
+     [
+      36.0,
+      -100.0
+     ],
+     [
+      32.0,
+      -100.0
+     ],
+     [
+      28.0,
+      -100.0
+     ],
+     [
+      24.0,
+      -100.0
+     ],
+     [
+      20.0,
+      -100.0
+     ],
+     [
+      16.0,
+      -100.0
+     ],
+     [
+      12.0,
+      -100.0
+     ],
+     [
+      8.0,
+      -100.0
+     ],
+     [
+      4.0,
+      -100.0
+     ],
+     [
+      0.0,
+      -100.0
+     ],
+     [
+      -4.0,
+      -100.0
+     ],
+     [
+      -8.0,
+      -100.0
+     ],
+     [
+      -12.0,
+      -100.0
+     ],
+     [
+      -16.0,
+      -100.0
+     ],
+     [
+      -20.0,
+      -100.0
+     ],
+     [
+      -24.0,
+      -100.0
+     ],
+     [
+      -28.0,
+      -100.0
+     ],
+     [
+      -32.0,
+      -100.0
+     ],
+     [
+      -36.0,
+      -100.0
+     ],
+     [
+      -40.0,
+      -100.0
+     ],
+     [
+      -44.0,
+      -100.0
+     ],
+     [
+      -48.0,
+      -100.0
+     ],
+     [
+      -52.0,
+      -100.0
+     ],
+     [
+      -56.0,
+      -100.0
+     ],
+     [
+      -60.0,
+      -100.0
+     ],
+     [
+      -64.0,
+      -100.0
+     ],
+     [
+      -68.0,
+      -100.0
+     ],
+     [
+      -72.0,
+      -100.0
+     ],
+     [
+      -76.0,
+      -100.0
+     ],
+     [
+      -80.0,
+      -100.0
+     ],
+     [
+      -84.0,
+      -100.0
+     ],
+     [
+      -88.0,
+      -100.0
+     ],
+     [
+      -92.0,
+      -100.0
+     ],
+     [
+      -96.0,
+      -100.0
+     ],
+     [
+      -100.0,
+      -100.0
+     ],
+     [
+      -111.5,
+      -100.0
+     ],
+     [
+      -150,
+      -104
+     ],
+     [
+      -185.0,
+      -116.0
+     ]
+    ],
+    "count": 26,
+    "speed": 1.7,
+    "spread": 4,
+    "size": 0.6,
+    "gap": 30,
+    "from": "#c8c09c",
+    "to": "#d9e1e4",
+    "turn": [
+     0.6,
+     0.85
+    ],
+    "parr": true,
+    "minScale": 0.6,
+    "beat": 10,
+    "seasons": {
+     "cycle": 1,
+     "spring": 1,
+     "winter": 0.2,
+     "dry": 0
+    }
+   },
+   {
+    "id": "lagoon",
+    "mode": "loop",
+    "path": [
+     [
+      27.6,
+      -100.0
+     ],
+     [
+      22.3,
+      -92.9
+     ],
+     [
+      8.5,
+      -88.6
+     ],
+     [
+      -8.5,
+      -88.6
+     ],
+     [
+      -22.3,
+      -92.9
+     ],
+     [
+      -27.6,
+      -100.0
+     ],
+     [
+      -22.3,
+      -107.1
+     ],
+     [
+      -8.5,
+      -111.4
+     ],
+     [
+      8.5,
+      -111.4
+     ],
+     [
+      22.3,
+      -107.1
+     ]
+    ],
+    "count": 12,
+    "speed": 0.8,
+    "spread": 10,
+    "size": 0.45,
+    "from": "#bdb48f",
+    "parr": true,
+    "minScale": 0.55,
+    "beat": 9,
+    "wander": 2,
+    "seasons": {
+     "cycle": 1,
+     "dry": 1,
+     "spring": 0.6,
+     "winter": 0.5
+    }
+   }
+  ],
+  "leaps": [
+   {
+    "x": 0.0,
+    "y": 97.0,
+    "a": 0,
+    "every": 4.0,
+    "h": 2.2,
+    "reach": 7,
+    "size": 1.3,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    }
+   },
+   {
+    "x": 0.0,
+    "y": 102.5,
+    "a": 0,
+    "every": 5.3,
+    "h": 2.2,
+    "reach": 7,
+    "size": 1.3,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    }
+   },
+   {
+    "x": 0.0,
+    "y": 100.0,
+    "a": 0,
+    "every": 6.6,
+    "h": 2.2,
+    "reach": 7,
+    "size": 1.3,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    }
+   }
+  ],
+  "redds": [
+   {
+    "x": 134.0,
+    "y": 103.0,
+    "a": 0,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    }
+   },
+   {
+    "x": 152.0,
+    "y": 96.5,
+    "a": -1,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    }
+   },
+   {
+    "x": 169.9,
+    "y": 100.0,
+    "a": -12,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    }
+   }
+  ],
+  "nests": [
+   {
+    "x": 160.0,
+    "y": -96.5,
+    "r": 4,
+    "eggs": 14,
+    "alevins": 5,
+    "fry": 8,
+    "fryReach": 11,
+    "eggSeasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    },
+    "alevinSeasons": {
+     "cycle": 1,
+     "winter": 0.6,
+     "spring": 0.5,
+     "dry": 0
+    },
+    "frySeasons": {
+     "cycle": 1,
+     "spring": 1,
+     "dry": 0.6,
+     "winter": 0
+    }
+   },
+   {
+    "x": 142.0,
+    "y": -103.0,
+    "r": 4,
+    "eggs": 14,
+    "alevins": 5,
+    "fry": 8,
+    "fryReach": 11,
+    "eggSeasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    },
+    "alevinSeasons": {
+     "cycle": 1,
+     "winter": 0.6,
+     "spring": 0.5,
+     "dry": 0
+    },
+    "frySeasons": {
+     "cycle": 1,
+     "spring": 1,
+     "dry": 0.6,
+     "winter": 0
+    }
+   }
+  ],
+  "bears": [
+   {
+    "x": 6.0,
+    "y": 115.0,
+    "face": -90,
+    "seasons": {
+     "cycle": 1,
+     "winter": 1,
+     "spring": 0,
+     "dry": 0
+    }
+   }
+  ],
+  "markers": [
+   {
+    "n": 1,
+    "kind": "buoy",
+    "x": -169.0,
+    "y": 130.0
+   },
+   {
+    "n": 2,
+    "kind": "sign",
+    "x": -30.0,
+    "y": 116.0
+   },
+   {
+    "n": 3,
+    "kind": "sign",
+    "x": 138.0,
+    "y": 119.0
+   },
+   {
+    "n": 4,
+    "kind": "sign",
+    "x": 138.0,
+    "y": -119.0
+   },
+   {
+    "n": 5,
+    "kind": "sign",
+    "x": 10.0,
+    "y": -132.0
+   },
+   {
+    "n": 6,
+    "kind": "buoy",
+    "x": -157.0,
+    "y": -140.0
+   }
+  ],
+  "logs": [
+   {
+    "x": -22.0,
+    "y": -90.0,
+    "a": 20,
+    "len": 14
+   },
+   {
+    "x": 25.0,
+    "y": -108.0,
+    "a": -35,
+    "len": 10
+   }
+  ]
+ },
+ "visitors": {
+  "viewpoints": {
+   "Salmon Lookout": {
+    "crowd": 12,
+    "reach": 14
+   },
+   "Beach overlook": {
+    "crowd": 6,
+    "reach": 10
+   }
+  },
+  "trail": {
+   "near": 300,
+   "per100m": 4
+  }
+ },
+ "cameras": {
+  "iso": {
+   "x": 10,
+   "y": 0,
+   "z": 6,
+   "yaw": -80,
+   "pitch": 38,
+   "zoom": 0.42
+  },
+  "rimReveal": {
+   "x": 0,
+   "y": 0,
+   "z": 6,
+   "yaw": -68,
+   "pitch": 46,
+   "zoom": 0.46
+  },
+  "bird": {
+   "x": 0,
+   "y": 0,
+   "z": 6,
+   "yaw": -90,
+   "pitch": 72,
+   "zoom": 0.38
+  }
+ },
+ "views": [
+  {
+   "id": "bay",
+   "label": "1 · Into the bay",
+   "camera": {
+    "x": -165,
+    "y": 108,
+    "z": 1,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 1.3
+   }
+  },
+  {
+   "id": "river",
+   "label": "2 · Up the river",
+   "camera": {
+    "x": 0,
+    "y": 100,
+    "z": 6,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 1.6
+   }
+  },
+  {
+   "id": "eggs",
+   "label": "3 · Laying eggs",
+   "camera": {
+    "x": 150,
+    "y": 100,
+    "z": 13,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 2.0
+   }
+  },
+  {
+   "id": "hatch",
+   "label": "4 · Hatching",
+   "camera": {
+    "x": 150,
+    "y": -100,
+    "z": 13,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 2.4
+   }
+  },
+  {
+   "id": "sea",
+   "label": "5 · Off to sea",
+   "camera": {
+    "x": 0,
+    "y": -100,
+    "z": 1,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 1.5
+   }
+  },
+  {
+   "id": "ocean",
+   "label": "6 · Ocean life",
+   "camera": {
+    "x": -165,
+    "y": -110,
+    "z": 1,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 1.3
+   }
+  }
+ ],
+ "legend": [
+  {
+   "name": "The falls",
+   "source": "Imaginary",
+   "icon": "water",
+   "camera": {
+    "x": 0,
+    "y": 100,
+    "z": 6,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 3
+   }
+  },
+  {
+   "name": "Spawning gravel",
+   "source": "Imaginary",
+   "icon": "landmark",
+   "camera": {
+    "x": 150,
+    "y": 100,
+    "z": 13,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 3.5
+   }
+  },
+  {
+   "name": "The lagoon",
+   "source": "Imaginary",
+   "icon": "water",
+   "camera": {
+    "x": 0,
+    "y": -100,
+    "z": 1,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 2.2
+   }
+  },
+  {
+   "name": "Salmon Lookout",
+   "source": "Imaginary",
+   "icon": "trees",
+   "camera": {
+    "x": 30,
+    "y": 6,
+    "z": 30,
+    "yaw": -80,
+    "pitch": 36,
+    "zoom": 1.6
+   }
+  }
+ ],
+ "notes": [
+  {
+   "title": "Six stops, round and round",
+   "text": "1 · Into the bay: Grown salmon gather in the bay and wait for winter rain to open the river mouth. Their silver sides turn red. 2 · Up the river: They swim upstream and leap the falls, and they stop eating on the way. The bear watches. 3 · Laying eggs: Females dig nests called redds in the gravel and lay their eggs; the parents die after spawning. 4 · Hatching: The eggs hatch after six or seven weeks, and the alevins stay in the gravel living off their yolk sacs. 5 · Off to sea: Young salmon spend a year in the creek and lagoon, then lose their parr marks and head for the sea. 6 · Ocean life: They feed in the ocean for about a year and a half on small fish, then turn for home.",
+   "links": [
+    {
+     "label": "NOAA Fisheries: coho salmon",
+     "url": "https://www.fisheries.noaa.gov/species/coho-salmon"
+    },
+    {
+     "label": "NPS: Lower Redwood Creek",
+     "url": "https://home.nps.gov/goga/learn/nature/lower-redwood-creek.htm"
+    }
+   ]
+  },
+  {
+   "title": "What is made up",
+   "text": "Salmon Creek is an imaginary place, laid out like the board on the Salmon tab: one square with the six stops spread evenly round it. The ground, water, plants, bear, buoys and signs are illustrative, and the salmon are drawn larger than life so they show from afar. All six stages are shown at once on \"Whole life cycle\"; the other settings show what a real coho creek holds at that time of year.",
+   "links": [
+    {
+     "label": "NPS: the fry and the flow",
+     "url": "https://home.nps.gov/articles/000/sfanblog_the-fry-and-the-flow.htm"
+    }
+   ]
+  }
+ ],
+ "credits": [
+  {
+   "label": "Salmon facts: NOAA Fisheries and the National Park Service",
+   "url": "https://www.fisheries.noaa.gov/species/coho-salmon"
+  }
+ ],
+ "maxZoom": 30,
+ "defaultSeason": "cycle",
+ "seasons": [
+  {
+   "id": "cycle",
+   "label": "Whole life cycle",
+   "icon": "summer",
+   "warm": 0.2,
+   "note": {
+    "text": "Coho spend about a year and a half feeding in the ocean before returning to spawn.",
+    "source": "NOAA Fisheries",
+    "url": "https://www.fisheries.noaa.gov/species/coho-salmon"
+   }
+  },
+  {
+   "id": "winter",
+   "label": "Winter run (Dec–Feb)",
+   "icon": "winter",
+   "wet": true,
+   "wx": "rain",
+   "cool": 0.45,
+   "flow": 1.6,
+   "crowd": 0.3,
+   "water": "#5b9a93",
+   "leaves": "bare",
+   "clouds": {
+    "count": 6,
+    "size": 120,
+    "width": 0.5,
+    "height": 90,
+    "speed": 6,
+    "wind": [
+     1,
+     0.4
+    ],
+    "colour": "#f1f3f6",
+    "shade": "#a2aabb",
+    "dark": 0.4
+   },
+   "note": {
+    "text": "In Redwood Creek, floods from winter rains breach the sandbar at the mouth, and the salmon start upstream.",
+    "source": "National Park Service",
+    "url": "https://home.nps.gov/goga/learn/nature/lower-redwood-creek.htm"
+   }
+  },
+  {
+   "id": "spring",
+   "label": "Spring (Mar–May)",
+   "icon": "spring",
+   "blossoms": true,
+   "warm": 0.3,
+   "crowd": 0.8,
+   "note": {
+    "text": "Coho fry were found emerging from the gravel of Redwood Creek on March 12, 2025.",
+    "source": "National Park Service",
+    "url": "https://home.nps.gov/articles/000/sfanblog_the-fry-and-the-flow.htm"
+   }
+  },
+  {
+   "id": "dry",
+   "label": "Dry season (Jun–Nov)",
+   "icon": "autumn",
+   "warm": 0.7,
+   "crowd": 1,
+   "water": "#4f9c94",
+   "flow": 0.6,
+   "bushColours": [
+    [
+     "#9a8f52",
+     "#b3a660",
+     "#cdbd76"
+    ]
+   ],
+   "note": {
+    "text": "In summer, young coho need deep, cool, well-aerated pools in the creek.",
+    "source": "National Park Service",
+    "url": "https://home.nps.gov/goga/learn/nature/lower-redwood-creek.htm"
+   }
+  }
+ ],
+ "months": [
+  "winter",
+  "winter",
+  "spring",
+  "spring",
+  "spring",
+  "dry",
+  "dry",
+  "dry",
+  "dry",
+  "dry",
+  "dry",
+  "winter"
+ ]
+}

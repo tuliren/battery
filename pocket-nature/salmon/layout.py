@@ -61,10 +61,10 @@ def level(s):
     """the water's surface (metres above the sea) at a distance s along the waterway"""
     def ramp(a, b, za, zb, x): return za + (zb - za) * min(1, max(0, (x - a) / (b - a)))
     if s <= FALLS_S: return ramp(0, FALLS_S, 0.4, 5.0, s)
-    if s <= S_EGGS: return ramp(FALLS_S, S_EGGS, 9.0, 12.0, s)
-    if s <= APEX: return ramp(S_EGGS, APEX, 12.0, 15.0, s)
-    if s <= S_HATCH: return ramp(APEX, S_HATCH, 15.0, 12.0, s)
-    if s <= CASCADE_S: return ramp(S_HATCH, CASCADE_S, 12.0, 10.0, s)
+    if s <= S_EGGS: return ramp(FALLS_S, S_EGGS, 11.0, 13.0, s)
+    if s <= APEX: return ramp(S_EGGS, APEX, 13.0, 16.0, s)
+    if s <= S_HATCH: return ramp(APEX, S_HATCH, 16.0, 13.0, s)
+    if s <= CASCADE_S: return ramp(S_HATCH, CASCADE_S, 13.0, 11.0, s)
     if s <= S_LAGOON - LAGOON[2]: return ramp(CASCADE_S, S_LAGOON - LAGOON[2], 5.0, 1.6, s)
     if s <= S_LAGOON + LAGOON[2]: return 1.6
     return ramp(S_LAGOON + LAGOON[2], LENGTH, 1.6, 0.4, s)
