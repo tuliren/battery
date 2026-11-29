@@ -1358,7 +1358,6 @@
    "flow": 1.6,
    "crowd": 0.3,
    "water": "#5b9a93",
-   "leaves": "bare",
    "clouds": {
     "count": 6,
     "size": 120,

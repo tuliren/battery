@@ -155,7 +155,7 @@ city = {
         {'id': ALL, 'label': 'Whole life cycle', 'icon': 'summer', 'warm': .2,
          'note': {'text': 'Coho spend about a year and a half feeding in the ocean before returning to spawn.', 'source': 'NOAA Fisheries', 'url': NOAA}},
         {'id': WINTER, 'label': 'Winter run (Dec–Feb)', 'icon': 'winter', 'wet': True, 'wx': 'rain', 'cool': .45, 'flow': 1.6, 'crowd': .3,
-         'water': '#5b9a93', 'leaves': 'bare',
+         'water': '#5b9a93',
          'clouds': {'count': 6, 'size': 120, 'width': .5, 'height': 90, 'speed': 6, 'wind': [1, .4], 'colour': '#f1f3f6', 'shade': '#a2aabb', 'dark': .4},
          'note': {'text': 'In Redwood Creek, floods from winter rains breach the sandbar at the mouth, and the salmon start upstream.', 'source': 'National Park Service', 'url': NPS_LRC}},
         {'id': SPRING, 'label': 'Spring (Mar–May)', 'icon': 'spring', 'blossoms': True, 'warm': .3, 'crowd': .8,
