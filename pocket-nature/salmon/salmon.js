@@ -7,6 +7,7 @@
 //   nests:  eggs in the gravel, alevins with yolk sacs, and fry darting round them.
 // Every fish is drawn at its real length close up and never smaller than a few pixels from far away, so the run
 // still reads from the home view (that enlargement is illustrative).
+var SALMON_BIRDS=false;   // set for each frame from the page's Birds toggle (off by default)
 const SALMON=(()=>{
   const C=CITY.salmon;if(!C)return null;
   const prep=p=>{const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return {p,c}};
@@ -87,14 +88,28 @@ function drawSalmonRun(ctx,P2,t,hidden){
     }
     ctx.restore();
   }
-  // krill: a little curled pink shrimp with a dot of an eye
+  // krill: a tiny see-through pink shrimp, side on: a curled body of shrinking segments, a tail fan, long feelers,
+  // a row of little legs paddling, and a black eye
   function krill(x,y,z,dx,ph,alpha){
-    const [cx,cy]=P2(x,y,z),k=ppm(x,y,z),S=Math.max(5,k*.25);if(hidden(x,y,z)>1)return;
-    const dir=dx>=0?1:-1,kick=Math.sin(ph)*.15;
-    ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';
-    ctx.beginPath();ctx.arc(cx,cy,S*.42,Math.PI*(dir>0?.95:.05)+kick,Math.PI*(dir>0?2.15:-1.15)+kick,dir<0);
-    ctx.strokeStyle='#e8715f';ctx.lineWidth=S*.32;ctx.stroke();ctx.strokeStyle='#f6a08f';ctx.lineWidth=S*.14;ctx.stroke();
-    ctx.beginPath();ctx.arc(cx+dir*S*.36,cy-S*.22,Math.max(.7,S*.07),0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
+    if(hidden(x,y,z)>1)return;
+    const [cx,cy]=P2(x,y,z),k=ppm(x,y,z),S=Math.max(9,k*.22),a=P2(x+dx,y,z),f=a[0]>=cx?1:-1;
+    const at=(u,v)=>[cx+f*u*S,cy+v*S];
+    const body=[[.3,0,.13],[.15,.02,.125],[0,.03,.11],[-.14,.01,.095],[-.25,-.05,.08],[-.31,-.14,.065]];
+    ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.lineJoin='round';
+    const ink2='#a8473d',lw=Math.max(.5,S*.035);
+    // feelers and legs behind the body
+    ctx.strokeStyle=ink2;ctx.lineWidth=lw;
+    for(const [ex,ey] of [[.82,-.3],[.78,-.12]]){ctx.beginPath();ctx.moveTo(...at(.38,-.04));ctx.quadraticCurveTo(...at(.58,-.16),...at(ex,ey));ctx.stroke()}
+    for(let i=0;i<4;i++){const u=.2-i*.11,sw=Math.sin(ph+i*.9)*.05;ctx.beginPath();ctx.moveTo(...at(u,.1));ctx.lineTo(...at(u-.03+sw,.24));ctx.stroke()}
+    // tail fan
+    const t0=at(-.33,-.18);ctx.beginPath();ctx.moveTo(...at(-.31,-.14));ctx.lineTo(...at(-.43,-.27));ctx.lineTo(...at(-.24,-.27));ctx.closePath();
+    ctx.fillStyle='#f6a08f';ctx.fill();ctx.stroke();
+    // body segments, tail to head
+    for(let i=body.length-1;i>=0;i--){const [u,v,r]=body[i],q=at(u,v);ctx.beginPath();ctx.ellipse(q[0],q[1],r*S*1.15,r*S,0,0,6.283);
+      ctx.fillStyle=i===0?'#f7917c':'#f39a86';ctx.fill();ctx.strokeStyle=ink2;ctx.lineWidth=lw;ctx.stroke()}
+    // a shine along the back, and the eye
+    ctx.beginPath();ctx.moveTo(...at(.22,-.08));ctx.quadraticCurveTo(...at(0,-.06),...at(-.18,-.07));ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=Math.max(.6,S*.04);ctx.stroke();
+    const e=at(.36,-.05);ctx.beginPath();ctx.arc(e[0],e[1],Math.max(.9,S*.055),0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
     ctx.restore();
   }
   const colourAt=(r,q)=>{if(!r.to)return r.from||'#b9c4c8';const [a,b]=r.turn||[0,1],m=Math.max(0,Math.min(1,(q-a)/((b-a)||1)));return mix(r.from,r.to,m*m*(3-2*m))};
@@ -263,7 +278,7 @@ function drawSalmonRun(ctx,P2,t,hidden){
     wing(P.wing,0);                                                            // near wing
     ctx.restore();
   }
-  for(const [i,B] of SALMON.birds.entries()){
+  if(SALMON_BIRDS)for(const [i,B] of SALMON.birds.entries()){
     if(rnd(i*9.7+.3)>salmonWeight(B))continue;
     const every=B.every||10,off=i*3.7,cycle=Math.floor((t+off)/every),q=(t+off)%every,dive=B.targets?.length&&rnd(cycle*7.31+i)<(B.chance??.6);
     const circle=tt=>{const a=tt*(B.speed||8)/(B.r||30)+i*1.9;return [B.x+Math.cos(a)*B.r,B.y+Math.sin(a)*B.r*.8,(B.alt||20)+level(B.x,B.y)+Math.sin(tt*.7+i)*1.5]};
@@ -280,7 +295,7 @@ function drawSalmonRun(ctx,P2,t,hidden){
     flyer(pos[0],pos[1],pos[2],vx||1,vy||0,B.kind,flap,carry);
   }
   // a heron wading at the lagoon's edge: still, then a quick strike, and a young salmon in its beak
-  for(const [i,R] of SALMON.herons.entries()){
+  if(SALMON_BIRDS)for(const [i,R] of SALMON.herons.entries()){
     const z=Math.max(level(R.x,R.y),ground(R.x,R.y)-.2);if(hidden(R.x,R.y,z+1)>1)continue;
     const {b,H}=upright(R.x,R.y,z,1.4,30),[x,y]=b,u=H/10,f=R.face??1;
     const every=R.every||8,q=(t+i*2.1)%every,strike=q<.5?Math.sin(Math.PI*q/.5):0,hold=q>=.25&&q<3.4;

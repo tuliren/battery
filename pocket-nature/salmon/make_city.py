@@ -52,7 +52,7 @@ salmon = {
          'size': 1.3, 'from': '#c98a80', 'depth': .5, 'wander': 1.5, 'seasons': {ALL: 1, WINTER: 1, SPRING: .3, DRY: 0}},
         {'id': 'ocean', 'mode': 'loop', 'path': pts(ring(ocean_c[0] - 6, ocean_c[1] - 4, 36, 22)), 'count': 12, 'speed': 2.6,
          'spread': 12, 'size': 1.3, 'from': '#c6d1d8', 'back': '#2f5d73', 'spots': True, 'depth': .8, 'wander': 2.5, 'seasons': {'*': 1}},
-        {'id': 'krill', 'mode': 'loop', 'path': pts(ring(ocean_c[0] + 18, ocean_c[1] + 12, 16, 9, 8)), 'count': 34, 'speed': 1.6,
+        {'id': 'krill', 'mode': 'loop', 'path': pts(ring(ocean_c[0] + 18, ocean_c[1] + 12, 16, 9, 8)), 'count': 14, 'speed': 1.2,
          'spread': 8, 'size': .3, 'from': '#f08a74', 'depth': .4, 'wander': 1, 'beat': 9, 'krill': True,
          'seasons': {'*': 1}},
         {'id': 'smolts', 'mode': 'run', 'path': pts(smolt), 'count': 26, 'speed': 1.7, 'spread': 4, 'size': .6, 'gap': 30,

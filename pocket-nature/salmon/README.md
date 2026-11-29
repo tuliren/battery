@@ -18,7 +18,7 @@ The built page is `public/salmon-3d.html`; `src/salmon/SalmonNature.tsx` embeds 
   engine reads. Needs numpy, scipy, Pillow and shapely.
 - `make_city.py`: writes `city.json` (colours, seasons with sourced notes, cameras for each stop, labels, and the
   salmon config).
-- `salmon.js`: the salmon add-on: swimming routes, leaps, spawning pairs, eggs, alevins and fry, the bear, the hunting birds (eagle, gulls, heron), the logs,
+- `salmon.js`: the salmon add-on: swimming routes, leaps, spawning pairs, eggs, alevins and fry, the bear, krill, the hunting birds (eagle, gulls, heron; off until the Birds icon turns them on), the logs,
   and the numbered buoys and signposts.
 - `chrome.html`: the page chrome: no header or footer; time of year, map legend and field notes open as popovers from
   floating icons at the top left.

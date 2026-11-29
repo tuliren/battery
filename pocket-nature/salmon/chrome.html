@@ -18,12 +18,13 @@ body.nav-closed .map-code{top:64px!important}
 .fab{width:42px;height:42px;border-radius:11px;border:1px solid #c8cbba;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #5564430a,0 5px 12px #414d3518;padding:0}
 .fab svg{width:22px;height:22px}
 .fab:hover{background:#f3f0e2}
-.fab[aria-expanded=true]{background:#36594d;color:#fff;border-color:#36594d}
+.fab[aria-expanded=true],.fab[aria-pressed=true]{background:#36594d;color:#fff;border-color:#36594d}
 .fab:focus-visible{outline:2px solid #36594d;outline-offset:2px}
 </style>
 <div class="scene-fabs" role="toolbar" aria-label="Scene panels">
   <button class="fab" id="fabSeason" aria-label="Time of year" title="Time of year" aria-expanded="false" aria-controls="seasonPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2"/></svg></button>
   <button class="fab" id="fabLegend" aria-label="Map legend" title="Map legend" aria-expanded="false" aria-controls="legendPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
+  <button class="fab" id="fabBirds" aria-label="Birds" title="Birds: off" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c3-3.5 6-3.5 8.5-1 1.5-4 4.5-6 9.5-5.5-2.2 1.3-3.6 3.2-4.2 5.5-1 4-4.3 6.5-8.6 6.5-2.3 0-4.1-.9-5.2-2.6"/><path d="M11.5 12c-1 1.6-1 3.2.2 4.6"/><circle cx="17.2" cy="9.6" r=".6" fill="currentColor"/></svg></button>
   <button class="fab" id="fabNotes" aria-label="Field notes" title="Field notes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5ZM20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0Z"/></svg></button>
 </div>
 <script>
@@ -38,6 +39,10 @@ body.nav-closed .map-code{top:64px!important}
       panel.classList.toggle('pop-open',on);button.setAttribute('aria-expanded',String(on))}
   }
   for(const [button,panel] of panels)button.addEventListener('click',e=>{e.stopPropagation();show(panel)});
+  // birds that hunt salmon (eagle, gulls, heron): off until turned on
+  const birds=document.getElementById('fabBirds');
+  birds.addEventListener('click',()=>{window.salmonBirds=!window.salmonBirds;birds.setAttribute('aria-pressed',String(window.salmonBirds));
+    birds.title='Birds: '+(window.salmonBirds?'on':'off');redraw()});
   document.getElementById('fabNotes').addEventListener('click',()=>{show(null);document.getElementById('notesBtn').click()});
   // a click on the scene or Escape closes the open popover
   document.getElementById('stage').addEventListener('pointerdown',()=>show(null));
