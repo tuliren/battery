@@ -1118,6 +1118,164 @@
     "y": -140.0
    }
   ],
+  "birds": [
+   {
+    "kind": "eagle",
+    "x": 20,
+    "y": 106.0,
+    "r": 42,
+    "alt": 30,
+    "speed": 9,
+    "every": 11,
+    "chance": 0.75,
+    "flap": 3,
+    "targets": [
+     [
+      -70.0,
+      100.0
+     ],
+     [
+      -45.0,
+      100.0
+     ],
+     [
+      -20.0,
+      100.0
+     ],
+     [
+      5.0,
+      100.0
+     ],
+     [
+      30.0,
+      100.0
+     ],
+     [
+      55.0,
+      100.0
+     ],
+     [
+      80.0,
+      100.0
+     ],
+     [
+      105.0,
+      100.0
+     ],
+     [
+      130.0,
+      100.0
+     ]
+    ]
+   },
+   {
+    "kind": "gull",
+    "x": -165.0,
+    "y": 108.0,
+    "r": 28,
+    "alt": 16,
+    "speed": 10,
+    "every": 8,
+    "chance": 0.6,
+    "flap": 6,
+    "targets": [
+     [
+      -149.0,
+      112.0
+     ],
+     [
+      -159.0,
+      122.4
+     ],
+     [
+      -179.0,
+      122.4
+     ],
+     [
+      -189.0,
+      112.0
+     ],
+     [
+      -179.0,
+      101.6
+     ],
+     [
+      -159.0,
+      101.6
+     ]
+    ]
+   },
+   {
+    "kind": "gull",
+    "x": -155.0,
+    "y": -110.0,
+    "r": 40,
+    "alt": 20,
+    "speed": 11,
+    "every": 9,
+    "chance": 0.6,
+    "flap": 6,
+    "targets": [
+     [
+      -135.0,
+      -114.0
+     ],
+     [
+      -153.0,
+      -94.9
+     ],
+     [
+      -189.0,
+      -94.9
+     ],
+     [
+      -207.0,
+      -114.0
+     ],
+     [
+      -189.0,
+      -133.1
+     ],
+     [
+      -153.0,
+      -133.1
+     ]
+    ]
+   },
+   {
+    "kind": "gull",
+    "x": -170,
+    "y": 0,
+    "r": 55,
+    "alt": 26,
+    "speed": 12,
+    "every": 13,
+    "chance": 0.5,
+    "flap": 6,
+    "targets": [
+     [
+      -178,
+      -40
+     ],
+     [
+      -180,
+      20
+     ],
+     [
+      -176,
+      70
+     ]
+    ]
+   }
+  ],
+  "herons": [
+   {
+    "x": -30.0,
+    "y": -85.0,
+    "face": -1,
+    "every": 8
+   }
+  ],
   "logs": [
    {
     "x": -22.0,
@@ -1132,22 +1290,6 @@
     "len": 10
    }
   ]
- },
- "visitors": {
-  "viewpoints": {
-   "Salmon Lookout": {
-    "crowd": 12,
-    "reach": 14
-   },
-   "Beach overlook": {
-    "crowd": 6,
-    "reach": 10
-   }
-  },
-  "trail": {
-   "near": 300,
-   "per100m": 4
-  }
  },
  "cameras": {
   "iso": {
@@ -1320,7 +1462,7 @@
   },
   {
    "title": "What is made up",
-   "text": "Salmon Creek is an imaginary place, laid out like the board on the Salmon tab: one square with the six stops spread evenly round it. The ground, water, plants, bear, buoys and signs are illustrative, and the salmon are drawn larger than life so they show from afar. All six stages are shown at once on \"Whole life cycle\"; the other settings show what a real coho creek holds at that time of year.",
+   "text": "Salmon Creek is an imaginary place, laid out like the board on the Salmon tab: one square with the six stops spread evenly round it. The ground, water, plants, bear, birds, buoys and signs are illustrative, and the salmon are drawn larger than life so they show from afar. All six stages are shown at once on \"Whole life cycle\"; the other settings show what a real coho creek holds at that time of year.",
    "links": [
     {
      "label": "NPS: the fry and the flow",

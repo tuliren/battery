@@ -34,7 +34,7 @@ def main():
     html, k = re.subn(r'(<div class="coords"><svg.*?</svg>) [0-9.]+° [NS] &nbsp; [0-9.]+° [EW]</div>', r'\1 An imaginary place</div>', html, count=1)
     assert k == 1, 'the coordinates line changed'
     i = html.index("  '<dt>Elevation and map data</dt><dd>"); j = html.index("</dd>'+", i) + len("</dd>'+")
-    html = html[:i] + ("  '<dt>The land</dt><dd>Salmon Creek is imaginary: the ground, water, woods, trails, the bear and the stop markers "
+    html = html[:i] + ("  '<dt>The land</dt><dd>Salmon Creek is imaginary: the ground, water, woods, trails, animals and stop markers "
                        "were made for this page and laid out like the board on the Salmon tab. The salmon are drawn larger than life.</dd>'+") + html[j:]
     html, k = re.subn(r"document\.querySelector\('\.coords'\)\.lastChild\.textContent=[^;]*;", '', html, count=1)
     assert k == 1, 'the coordinates script changed'

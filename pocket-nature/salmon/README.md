@@ -18,7 +18,7 @@ The built page is `public/salmon-3d.html`; `src/salmon/SalmonNature.tsx` embeds 
   engine reads. Needs numpy, scipy, Pillow and shapely.
 - `make_city.py`: writes `city.json` (colours, seasons with sourced notes, cameras for each stop, labels, and the
   salmon config).
-- `salmon.js`: the salmon add-on: swimming routes, leaps, spawning pairs, eggs, alevins and fry, the bear, the logs,
+- `salmon.js`: the salmon add-on: swimming routes, leaps, spawning pairs, eggs, alevins and fry, the bear, the hunting birds (eagle, gulls, heron), the logs,
   and the numbered buoys and signposts.
 - `navigation.js`: drag or one finger pans; right-drag, Shift-drag or two fingers turn about the view centre.
 - `build.py`: runs the skill's Pocket Nature build, then joins `salmon.js` to the engine, swaps in `navigation.js`, and removes the real-place

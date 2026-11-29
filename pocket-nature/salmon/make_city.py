@@ -83,6 +83,19 @@ salmon = {
         {'n': 5, 'kind': 'sign', 'x': r1(L.LAGOON[0] + 10), 'y': r1(-L.ROW - L.LAGOON[3] - 8)},
         {'n': 6, 'kind': 'buoy', 'x': r1(ocean_c[0] + 8), 'y': r1(ocean_c[1] - 30)},
     ],
+    # hunters: a bald eagle over the river and gulls over the bay and the sea, each diving now and then at a target on
+    # the water (where the salmon swim), and a heron wading at the lagoon
+    'birds': [
+        {'kind': 'eagle', 'x': 20, 'y': L.ROW + 6, 'r': 42, 'alt': 30, 'speed': 9, 'every': 11, 'chance': .75, 'flap': 3,
+         'targets': [[r1(x), r1(y)] for x, y in along(30, 230, 25)]},
+        {'kind': 'gull', 'x': bay_c[0], 'y': bay_c[1], 'r': 28, 'alt': 16, 'speed': 10, 'every': 8, 'chance': .6, 'flap': 6,
+         'targets': pts(ring(bay_c[0] - 4, bay_c[1] + 4, 20, 12, 6))},
+        {'kind': 'gull', 'x': ocean_c[0] + 10, 'y': ocean_c[1], 'r': 40, 'alt': 20, 'speed': 11, 'every': 9, 'chance': .6, 'flap': 6,
+         'targets': pts(ring(ocean_c[0] - 6, ocean_c[1] - 4, 36, 22, 6))},
+        {'kind': 'gull', 'x': -170, 'y': 0, 'r': 55, 'alt': 26, 'speed': 12, 'every': 13, 'chance': .5, 'flap': 6,
+         'targets': pts([(-178, -40), (-180, 20), (-176, 70)])},
+    ],
+    'herons': [{'x': r1(L.LAGOON[0] - 30), 'y': r1(L.LAGOON[1] + 15), 'face': -1, 'every': 8}],
     'logs': [{'x': r1(L.LAGOON[0] - 22), 'y': r1(L.LAGOON[1] + 10), 'a': 20, 'len': 14}, {'x': r1(L.LAGOON[0] + 25), 'y': r1(L.LAGOON[1] - 8), 'a': -35, 'len': 10}],
 }
 
@@ -123,8 +136,6 @@ city = {
                   for i, label, _, _ in STAGES] + [{'x': -215, 'y': 210, 'name': 'Pacific Ocean', 'kind': 'place'}],
     },
     'salmon': salmon,
-    'visitors': {'viewpoints': {'Salmon Lookout': {'crowd': 12, 'reach': 14}, 'Beach overlook': {'crowd': 6, 'reach': 10}},
-                 'trail': {'near': 300, 'per100m': 4}},
     'cameras': {
         'iso': {'x': 10, 'y': 0, 'z': 6, 'yaw': -80, 'pitch': 38, 'zoom': .42},
         'rimReveal': {'x': 0, 'y': 0, 'z': 6, 'yaw': -68, 'pitch': 46, 'zoom': .46},
@@ -144,7 +155,7 @@ city = {
          'links': [{'label': 'NOAA Fisheries: coho salmon', 'url': NOAA}, {'label': 'NPS: Lower Redwood Creek', 'url': NPS_LRC}]},
         {'title': 'What is made up',
          'text': 'Salmon Creek is an imaginary place, laid out like the board on the Salmon tab: one square with the six stops spread evenly round it. '
-                 'The ground, water, plants, bear, buoys and signs are illustrative, and the salmon are drawn larger than life so they show from afar. '
+                 'The ground, water, plants, bear, birds, buoys and signs are illustrative, and the salmon are drawn larger than life so they show from afar. '
                  'All six stages are shown at once on "Whole life cycle"; the other settings show what a real coho creek holds at that time of year.',
          'links': [{'label': 'NPS: the fry and the flow', 'url': NPS_FRY}]},
     ],

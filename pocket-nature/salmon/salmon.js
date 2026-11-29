@@ -13,7 +13,7 @@ const SALMON=(()=>{
   const routes=(C.routes||[]).map((r,ri)=>({...r,f:prep(r.mode==='loop'?[...r.path,r.path[0]]:r.path),
     fish:Array.from({length:r.count||6},(_,k)=>({k,u:(k+.5*rnd(ri*9.1+k*1.7))/(r.count||6),lat:(rnd(ri*3.3+k*2.9)-.5)*2,
       ph:rnd(ri+k*.53)*6.283,v:(r.speed||1)*(.82+.36*rnd(ri*5+k)),s:.85+.3*rnd(k*7.7+ri),keep:rnd(ri*1.9+k*4.1)}))}));
-  return {routes,leaps:C.leaps||[],redds:C.redds||[],nests:C.nests||[],bears:C.bears||[],markers:C.markers||[],logs:C.logs||[],min:C.minPixels||7};
+  return {routes,leaps:C.leaps||[],redds:C.redds||[],nests:C.nests||[],bears:C.bears||[],markers:C.markers||[],logs:C.logs||[],birds:C.birds||[],herons:C.herons||[],min:C.minPixels||7};
 })();
 
 function salmonWeight(o){const w=o.seasons;if(!w)return 1;return w[SEASON_ID]??w['*']??1}
@@ -233,6 +233,77 @@ function drawSalmonRun(ctx,P2,t,hidden){
       ctx.lineWidth=Math.max(.5*UPX,u*.16);ctx.strokeStyle=ink;ctx.beginPath();ctx.arc(x,y-u*7.6,u*2.62,0,6.283);ctx.stroke();
       ctx.fillStyle='#c8392f';ctx.font=`700 ${u*2.8}px Georgia, serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(M.n,x,y-u*7.45);
     }
+    ctx.restore();
+  }
+
+  // ---- birds that hunt salmon: circling overhead, now and then a dive to the water, a splash, and away with a fish
+  const ease=q=>q*q*(3-2*q);
+  const BIRD={eagle:{body:'#5b3b25',wing:'#4a2f1d',tip:'#3a2416',head:'#fbf7ee',beak:'#f2b632',tail:'#fbf7ee',span:2},
+              gull:{body:'#fdfcf8',wing:'#c7d0d8',tip:'#2f3236',head:'#fdfcf8',beak:'#f2c14e',tail:'#fdfcf8',span:1.3}};
+  function flyer(x,y,z,vx,vy,kind,flap,carry){
+    if(hidden(x,y,z)>1)return;
+    const P=BIRD[kind]||BIRD.gull,[sx,sy]=P2(x,y,z),k=ppm(x,y,z),S=Math.max(kind==='eagle'?26:20,P.span*k);
+    const a=P2(x,y,z),b=P2(x+vx,y+vy,z),dir=b[0]>=a[0]?1:-1,u=S/10;
+    // its shadow on the ground or water below: it is up in the air
+    const g=Math.max(level(x,y),ground(x,y)),[gx,gy]=P2(x,y,g);
+    ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#22302c';ctx.beginPath();ctx.ellipse(gx,gy,u*3.4,u*1.1,0,0,6.283);ctx.fill();ctx.restore();
+    if(carry)fish(x,y,z-S*.22/Math.max(k,1e-6),vx/Math.hypot(vx,vy),vy/Math.hypot(vx,vy),.75,{c:'#d4473b',ph:NOW*16,sway:.45,alpha:1});
+    ctx.save();ctx.translate(sx,sy);ctx.scale(dir,1);ctx.lineJoin='round';ctx.lineWidth=Math.max(.6*UPX,u*.22);ctx.strokeStyle='#2b2420';
+    const up=flap*u*4.2;
+    const wing=(c,off)=>{ctx.beginPath();ctx.moveTo(u*.8,-u*.4+off);ctx.quadraticCurveTo(-u*.6,-u*1.4-up*.6+off,-u*2.6,-u*.6-up+off);
+      ctx.quadraticCurveTo(-u*1.8,-u*.1-up*.4+off,-u*1.2,u*.25+off);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-u*2.6,-u*.6-up+off);ctx.quadraticCurveTo(-u*2.2,-u*.5-up*.85+off,-u*1.9,-u*.35-up*.7+off);ctx.strokeStyle=P.tip;ctx.lineWidth=Math.max(1,u*.5);ctx.stroke();
+      ctx.strokeStyle='#2b2420';ctx.lineWidth=Math.max(.6*UPX,u*.22)};
+    wing(mix(P.wing,'#2b2420',.18),-u*.25);                                   // far wing
+    ctx.beginPath();ctx.moveTo(-u*1.6,0);ctx.lineTo(-u*3,-u*.5);ctx.lineTo(-u*3,u*.6);ctx.closePath();ctx.fillStyle=P.tail;ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,u*2,u*.85,-.08,0,6.283);ctx.fillStyle=P.body;ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(u*1.95,-u*.55,u*.8,0,6.283);ctx.fillStyle=P.head;ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(u*2.6,-u*.75);ctx.quadraticCurveTo(u*3.6,-u*.6,u*3.3,-u*.15);ctx.lineTo(u*2.6,-u*.3);ctx.closePath();ctx.fillStyle=P.beak;ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(u*2.15,-u*.75,Math.max(.8,u*.17),0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
+    wing(P.wing,0);                                                            // near wing
+    ctx.restore();
+  }
+  for(const [i,B] of SALMON.birds.entries()){
+    if(rnd(i*9.7+.3)>salmonWeight(B))continue;
+    const every=B.every||10,off=i*3.7,cycle=Math.floor((t+off)/every),q=(t+off)%every,dive=B.targets?.length&&rnd(cycle*7.31+i)<(B.chance??.6);
+    const circle=tt=>{const a=tt*(B.speed||8)/(B.r||30)+i*1.9;return [B.x+Math.cos(a)*B.r,B.y+Math.sin(a)*B.r*.8,(B.alt||20)+level(B.x,B.y)+Math.sin(tt*.7+i)*1.5]};
+    let pos=circle(t),carry=false,flap=Math.sin(t*(B.flap||5)+i);
+    if(dive&&q<5){
+      const T=B.targets[Math.floor(rnd(cycle*3.17+i*1.3)*B.targets.length)],tz=level(T[0],T[1])+.4,t0=t-q;
+      if(q<2){const s=ease(q/2),c=circle(t0);pos=[c[0]+(T[0]-c[0])*s,c[1]+(T[1]-c[1])*s,c[2]+(tz-c[2])*s*s];flap=.9}            // stoop, wings up
+      else if(q<2.4){pos=[T[0],T[1],tz];carry=true;flap=Math.sin(t*14);
+        const age=(q-2)/.4,[wx,wy]=P2(T[0],T[1],tz-.4),r=Math.max(4,ppm(T[0],T[1],tz)*(.6+age*1.6));
+        ctx.save();ctx.globalAlpha=(1-age)*.9;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.ellipse(wx,wy,r,r*.45,0,0,6.283);ctx.stroke();ctx.restore()}
+      else{const s=ease((q-2.4)/2.6),c=circle(t0+5);pos=[T[0]+(c[0]-T[0])*s,T[1]+(c[1]-T[1])*s,tz+(c[2]-tz)*Math.sqrt(s)];carry=true;flap=Math.sin(t*9)}
+    }
+    const nx=circle(t+.1),vx=(dive&&q<5?pos[0]-(B.x):nx[0]-pos[0]),vy=(dive&&q<5?pos[1]-B.y:nx[1]-pos[1]);
+    flyer(pos[0],pos[1],pos[2],vx||1,vy||0,B.kind,flap,carry);
+  }
+  // a heron wading at the lagoon's edge: still, then a quick strike, and a young salmon in its beak
+  for(const [i,R] of SALMON.herons.entries()){
+    const z=Math.max(level(R.x,R.y),ground(R.x,R.y)-.2);if(hidden(R.x,R.y,z+1)>1)continue;
+    const {b,H}=upright(R.x,R.y,z,1.4,30),[x,y]=b,u=H/10,f=R.face??1;
+    const every=R.every||8,q=(t+i*2.1)%every,strike=q<.5?Math.sin(Math.PI*q/.5):0,hold=q>=.25&&q<3.4;
+    const blue='#8fa6b8',dark='#5d6f80',ink2='#2b2420';
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.globalAlpha=.5;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(.8,u*.2);ctx.beginPath();ctx.ellipse(x,y,u*2.4,u*.7,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    ctx.strokeStyle='#c98c3a';ctx.lineWidth=Math.max(1,u*.35);for(const s of [-.5,.5]){ctx.beginPath();ctx.moveTo(x+s*u,y);ctx.lineTo(x+s*u*.6,y-u*4.6);ctx.stroke()}
+    ctx.lineWidth=Math.max(.6*UPX,u*.22);ctx.strokeStyle=ink2;
+    ctx.beginPath();ctx.ellipse(x-f*u*.4,y-u*5.6,u*2.4,u*1.3,-f*.35,0,6.283);ctx.fillStyle=blue;ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-f*u*1.4,y-u*6.2);ctx.quadraticCurveTo(x-f*u*3.4,y-u*5.6,x-f*u*3.6,y-u*4.6);ctx.strokeStyle=dark;ctx.lineWidth=Math.max(1,u*.6);ctx.stroke();
+    // the neck: an S at rest, thrown forward and down in a strike
+    const hx=x+f*u*(1.3+3.2*strike),hy=y-u*(9.6-4.6*strike);
+    ctx.beginPath();ctx.moveTo(x+f*u*.9,y-u*6.3);ctx.bezierCurveTo(x+f*u*(2.2+strike),y-u*7.2,x-f*u*.4*(1-strike),y-u*8.4,hx,hy);
+    ctx.strokeStyle=ink2;ctx.lineWidth=Math.max(1.6,u*.95);ctx.stroke();ctx.strokeStyle='#dfe7ee';ctx.lineWidth=Math.max(1,u*.6);ctx.stroke();
+    ctx.beginPath();ctx.arc(hx,hy,u*.75,0,6.283);ctx.fillStyle='#e9eef2';ctx.fill();ctx.lineWidth=Math.max(.6*UPX,u*.2);ctx.strokeStyle=ink2;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(hx-f*u*.4,hy-u*.5);ctx.quadraticCurveTo(hx-f*u*1.6,hy-u*.9,hx-f*u*2.4,hy-u*.3);ctx.strokeStyle='#2f3b46';ctx.lineWidth=Math.max(1,u*.3);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(hx+f*u*.6,hy-u*.1);ctx.lineTo(hx+f*u*2.6,hy+u*.25*(1+strike));ctx.lineTo(hx+f*u*.6,hy+u*.35);ctx.closePath();ctx.fillStyle='#e8b43c';ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(hx+f*u*.25,hy-u*.15,Math.max(.8,u*.16),0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();
+    if(hold){const bx=hx+f*u*2.2,by=hy+u*.4;ctx.save();ctx.translate(bx,by);ctx.rotate(.5*f+Math.sin(t*14)*.25);
+      ctx.beginPath();ctx.ellipse(0,0,u*1.1,u*.38,0,0,6.283);ctx.fillStyle='#c8c09c';ctx.fill();ctx.lineWidth=Math.max(.5,u*.15);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-u*1,0);ctx.lineTo(-u*1.6,-u*.4);ctx.lineTo(-u*1.6,u*.4);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.arc(u*.6,-u*.08,Math.max(.6,u*.12),0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();ctx.restore()}
+    if(strike>.3){const [wx,wy]=P2(R.x+f*1.4,R.y,z),r=u*(1+strike*1.5);ctx.globalAlpha=.7;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(1,u*.2);ctx.beginPath();ctx.ellipse(wx,wy,r,r*.4,0,0,6.283);ctx.stroke()}
     ctx.restore();
   }
 }
