@@ -8,6 +8,10 @@
 // Every fish is drawn at its real length close up and never smaller than a few pixels from far away, so the run
 // still reads from the home view (that enlargement is illustrative).
 var SALMON_BIRDS=false;   // set for each frame from the page's Birds toggle (off by default)
+// grab and drop: the page sends SALMON_STATE with each frame ({drag, gone, back}); each frame reports where every
+// animal was drawn (SALMON_HITS, in frame pixels) and, while one is being dragged, the ground under the pointer
+// (SALMON_DRAG_AT), so the page can pick an animal and decide what happens when it is dropped
+var SALMON_STATE=null,SALMON_HITS=null,SALMON_DRAG_AT=null;
 const SALMON=(()=>{
   const C=CITY.salmon;if(!C)return null;
   const prep=p=>{const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return {p,c}};
@@ -28,11 +32,30 @@ function drawSalmonRun(ctx,P2,t,hidden){
   const ppm=(x,y,z)=>{const a=P2(x,y,z),b=P2(x+1,y,z),c=P2(x,y+1,z);return (Math.hypot(b[0]-a[0],b[1]-a[1])+Math.hypot(c[0]-a[0],c[1]-a[1]))/2};
   const water=PALN.water||'#2f7f86';
   const ink='#2b2420';
+  const ST=SALMON_STATE||{},gone=new Set(ST.gone||[]),drag=ST.drag||null,back=new Map((ST.back||[]).map(b=>[b.id,b]));
+  SALMON_HITS={w:ctx.canvas.width,h:ctx.canvas.height,list:[]};
+  // the drawing has a scale on its context: hits go out in frame pixels, the pointer comes back through the inverse
+  const M=ctx.getTransform(),MI=M.inverse(),sc=Math.hypot(M.a,M.b)||1;
+  const hit=(id,kind,x,y,r,look)=>SALMON_HITS.list.push({id,kind,x:Math.round(M.a*x+M.c*y+M.e),y:Math.round(M.b*x+M.d*y+M.f),r:Math.round(r*sc),look});
+  const held=id=>!!drag&&drag.id===id;
+  const ease=q=>q*q*(3-2*q);
+  // the ground or water under a point of the frame: the projection is flat for a given height, so solve it, then
+  // settle on the height found there
+  function under(fx,fy){let x=0,y=0,z=0;
+    for(let n=0;n<4;n++){const a=P2(0,0,z),b=P2(1,0,z),c=P2(0,1,z),ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1],det=ax*by-ay*bx||1e-9,px=fx-a[0],py=fy-a[1];
+      x=Math.max(-HALF+1,Math.min(HALF-1,(px*by-py*bx)/det));y=Math.max(-HALF+1,Math.min(HALF-1,(ax*py-ay*px)/det));z=Math.max(level(x,y),ground(x,y))}
+    return [x,y,z]}
+  if(drag){const fx=MI.a*drag.fx+MI.c*drag.fy+MI.e,fy=MI.b*drag.fx+MI.d*drag.fy+MI.f,[x,y,z]=under(fx,fy);SALMON_DRAG_AT={id:drag.id,x,y,z,water:inWater(x,y)>.4}}
 
   // One cartoon salmon seen from the side, drawn in screen space along the way it swims: a chubby body with a dark
   // back and a pale belly, dorsal and pelvic fins, a forked tail that flaps, one big eye and a small smile. It always
   // shows its side (dorsal fin up), so it reads as a fish from every angle; seen end on it is shortened, never flat.
+  // a fish dropped back in the water swims from where it was put to where it belongs, over four seconds
+  function swimBack(id,x,y,z,dx,dy){const r=id&&back.get(id);if(!r)return [x,y,z,dx,dy];const s=(t-r.t)/4;if(s>=1||s<0)return [x,y,z,dx,dy];
+    const e=ease(s),nx=r.x+(x-r.x)*e,ny=r.y+(y-r.y)*e,hx=x-r.x,hy=y-r.y,hl=Math.hypot(hx,hy);
+    return [nx,ny,Math.max(level(nx,ny),ground(nx,ny))-.25,hl>.3?hx/hl:dx,hl>.3?hy/hl:dy]}
   function fish(x,y,z,dx,dy,len,o){
+    if(o.id)[x,y,z,dx,dy]=swimBack(o.id,x,y,z,dx,dy);
     const k=ppm(x,y,z),L=Math.max(len,SALMON.min*(o.minScale||1)/Math.max(k,1e-6));
     const [cx,cy]=P2(x,y,z);if(cx<-40||cy<-40||cx>ctx.canvas.width+40||cy>ctx.canvas.height+40)return;
     if(hidden(x,y,z)>1)return;
@@ -40,6 +63,7 @@ function drawSalmonRun(ctx,P2,t,hidden){
     let ux=h[0]-b[0],uy=h[1]-b[1];const sl=Math.hypot(ux,uy)||1;ux/=sl;uy/=sl;
     const S=Math.max(sl,.62*L*k);                                   // length on screen, in pixels
     if(S<1.5)return;
+    if(o.id)hit(o.id,'fish',cx,cy,Math.max(12,S*.55),o.look);
     let vx=-uy,vy=ux;if(vy>0){vx=-vx;vy=-vy}                        // "up" on the fish: always toward the top of the screen
     const tilt=(o.roll||0)*.7,ct=Math.cos(tilt),st=Math.sin(tilt);   // a leaping or digging fish tips over
     const ph=o.ph||0,flap=Math.sin(ph),bend=(o.sway??.16)*.35;
@@ -90,9 +114,11 @@ function drawSalmonRun(ctx,P2,t,hidden){
   }
   // krill: a tiny, chubby pink shrimp seen side on: one smooth curled body with faint segment lines, a rounded tail
   // fan, two short curly feelers, little nub legs, a big shiny eye and a rosy cheek
-  function krill(x,y,z,dx,ph,alpha){
+  function krill(x,y,z,dx,ph,alpha,id){
+    if(id)[x,y,z,dx]=swimBack(id,x,y,z,dx,0);
     if(hidden(x,y,z)>1)return;
     const [cx,cy]=P2(x,y,z),k=ppm(x,y,z),S=Math.max(10,k*.24),a=P2(x+dx,y,z),f=a[0]>=cx?1:-1;
+    if(id)hit(id,'fish',cx,cy,Math.max(12,S*.6),{krill:true});
     const at=(u,v)=>[cx+f*u*S,cy+v*S];
     // the body's spine, head to tail, with its half-thickness: a plump curl
     const spine=[[.27,0,.17],[.13,-.03,.16],[-.02,-.04,.14],[-.15,-.01,.115],[-.24,.06,.09],[-.27,.15,.065]];   // back arched, tail tucked under
@@ -130,10 +156,11 @@ function drawSalmonRun(ctx,P2,t,hidden){
   // fish under water are drawn through it: a little of the water's colour over them, deeper ones fainter
   const submerge=(c,depth)=>mix(c,water,Math.min(.55,.16+depth*.16));
 
-  for(const r of SALMON.routes){
+  for(const [ri,r] of SALMON.routes.entries()){
     const len=r.f.c.at(-1),wgt=salmonWeight(r),gap=r.mode==='loop'?0:(r.gap??40);
     for(const F of r.fish){
       if(F.keep>wgt)continue;
+      const id='r'+ri+':'+F.k;if(gone.has(id)||held(id))continue;
       const span=len+gap;let s=((F.u*span+F.v*t)%span+span)%span;
       if(s>len)continue;
       const [x0,y0,dx,dy]=alongRoute(r.f,s);
@@ -145,14 +172,16 @@ function drawSalmonRun(ctx,P2,t,hidden){
       if(inWater(x,y)<.15)continue;
       const wl=level(x,y),bed=ground(x,y),d=Math.max(.05,Math.min(r.depth??.35,(wl-bed)*.5));
       const fade=r.mode==='loop'?1:Math.min(1,s/8,(len-s)/8);
-      if(r.krill){krill(x,y,wl-d,dx,t*(r.beat||7)+F.ph,.9*fade);continue}
-      fish(x,y,wl-d,dx,dy,(r.size||.7)*F.s,{c:submerge(colourAt(r,s/len),d),back:r.back&&submerge(r.back,d),ph:t*(r.beat||7)+F.ph,alpha:.95*fade,parr:r.parr,spots:r.spots,girth:r.girth??.2,minScale:r.minScale});
+      if(r.krill){krill(x,y,wl-d,dx,t*(r.beat||7)+F.ph,.9*fade,id);continue}
+      const look={c:colourAt(r,s/len),back:r.back,size:(r.size||.7)*F.s,parr:r.parr,spots:r.spots,girth:r.girth??.2,minScale:r.minScale,beat:r.beat};
+      fish(x,y,wl-d,dx,dy,(r.size||.7)*F.s,{id,look,c:submerge(colourAt(r,s/len),d),back:r.back&&submerge(r.back,d),ph:t*(r.beat||7)+F.ph,alpha:.95*fade,parr:r.parr,spots:r.spots,girth:r.girth??.2,minScale:r.minScale});
     }
   }
 
   // a salmon leaps the riffle: out of the water, a short arc upstream, a splash where it lands
   for(const [i,L] of SALMON.leaps.entries()){
     if(rnd(i*3.1)>salmonWeight(L))continue;
+    const lid='leap'+i;if(gone.has(lid)||held(lid))continue;
     const period=L.every||6,q=((t+i*2.3)%period)/1.15;
     const dx=Math.cos(L.a*Math.PI/180),dy=Math.sin(L.a*Math.PI/180),reach=L.reach||1.6,wl=level(L.x,L.y);
     // from the pool below to the water above: the arc climbs the falls
@@ -160,7 +189,7 @@ function drawSalmonRun(ctx,P2,t,hidden){
     if(q<1){
       const along=(q-.5)*reach,h=Math.sin(Math.PI*q)*(L.h||.9)+z0+(z1-z0)*q*q*(3-2*q);
       const x=L.x+dx*along,y=L.y+dy*along;
-      fish(x,y,h,dx,dy,L.size||.75,{c:L.c||'#d4473b',ph:t*12,sway:.25,roll:.35*Math.cos(Math.PI*q),alpha:1});
+      fish(x,y,h,dx,dy,L.size||.75,{id:lid,look:{c:L.c||'#d4473b',size:L.size||.75,spots:true},c:L.c||'#d4473b',ph:t*12,sway:.25,roll:.35*Math.cos(Math.PI*q),alpha:1});
     }
     if(q<1.6){
       for(const [j,end] of [[0,-.5],[1,.5]].entries()){
@@ -182,9 +211,9 @@ function drawSalmonRun(ctx,P2,t,hidden){
     const [gx,gy]=P2(R.x,R.y,bed+.02),k=ppm(R.x,R.y,bed);
     ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#d9c9a3';ctx.beginPath();ctx.ellipse(gx,gy,Math.max(3,k*1.1),Math.max(1.6,k*.55),0,0,6.283);ctx.fill();ctx.restore();
     if(dig>.05){const [sx,sy]=P2(R.x-dx*.4,R.y-dy*.4,z);ctx.save();ctx.globalAlpha=.35*dig;ctx.fillStyle='#b49a72';ctx.beginPath();ctx.ellipse(sx,sy,Math.max(3,k*(.6+dig*.6)),Math.max(1.5,k*(.3+dig*.3)),0,0,6.283);ctx.fill();ctx.restore()}
-    const hold=Math.sin(t*.7+i)*.12;
-    fish(R.x+dx*hold,R.y+dy*hold,z,dx,dy,.72,{c:submerge(R.female||'#9c3f3a',d),ph:t*(4+dig*9)+i,roll:dig*.9,sway:.12+dig*.2});
-    fish(R.x+px*.42-dx*.2+dx*hold,R.y+py*.42-dy*.2+dy*hold,z,dx,dy,.8,{c:submerge(R.male||'#7d2c2f',d),ph:t*4+i+1.3,sway:.1,girth:.24,back:submerge('#3e4a3c',d)});
+    const hold=Math.sin(t*.7+i)*.12,fid='redd'+i+'f',mid='redd'+i+'m';
+    if(!gone.has(fid)&&!held(fid))fish(R.x+dx*hold,R.y+dy*hold,z,dx,dy,.72,{id:fid,look:{c:R.female||'#9c3f3a',size:.72},c:submerge(R.female||'#9c3f3a',d),ph:t*(4+dig*9)+i,roll:dig*.9,sway:.12+dig*.2});
+    if(!gone.has(mid)&&!held(mid))fish(R.x+px*.42-dx*.2+dx*hold,R.y+py*.42-dy*.2+dy*hold,z,dx,dy,.8,{id:mid,look:{c:R.male||'#7d2c2f',size:.8,girth:.24,back:'#3e4a3c'},c:submerge(R.male||'#7d2c2f',d),ph:t*4+i+1.3,sway:.1,girth:.24,back:submerge('#3e4a3c',d)});
   }
 
   // eggs in the gravel, alevins with their yolk sacs, fry darting over them
@@ -199,14 +228,14 @@ function drawSalmonRun(ctx,P2,t,hidden){
     }
     for(let e=0;e<alevins;e++){
       const ang=rnd(i*13+e*3.1)*6.283,rr=Math.sqrt(rnd(i*7+e*5.3))*(N.r||1.2),x=N.x+Math.cos(ang)*rr,y=N.y+Math.sin(ang)*rr;
-      if(inWater(x,y)<.1)continue;const h=ang+Math.sin(t*1.3+e)*.5;
-      fish(x,y,ground(x,y)+.04,Math.cos(h),Math.sin(h),N.alevin||.3,{c:submerge('#ead2ae',.15),ph:t*9+e,sway:.35,yolk:true,girth:.2,minScale:.45});
+      if(inWater(x,y)<.1)continue;const h=ang+Math.sin(t*1.3+e)*.5,aid='nest'+i+'a'+e;if(gone.has(aid)||held(aid))continue;
+      fish(x,y,ground(x,y)+.04,Math.cos(h),Math.sin(h),N.alevin||.3,{id:aid,look:{c:'#ead2ae',size:N.alevin||.3,minScale:.45},c:submerge('#ead2ae',.15),ph:t*9+e,sway:.35,yolk:true,girth:.2,minScale:.45});
     }
     for(let e=0;e<fry;e++){
       const base=rnd(i*3+e*7.7)*6.283,dash=Math.floor(t*.6+rnd(e*1.9)*3),hop=rnd(dash*1.37+e*2.1)*6.283,step=(t*.6+rnd(e*1.9)*3)%1;
       const r0=(N.fryReach||3)*(.4+.6*rnd(e*4.4+dash)),x=N.x+Math.cos(base+hop*.3)*r0+Math.cos(hop)*step*.6,y=N.y+Math.sin(base+hop*.3)*r0+Math.sin(hop)*step*.6;
-      if(inWater(x,y)<.15)continue;const z=wl-.12;
-      fish(x,y,z,Math.cos(hop),Math.sin(hop),N.fryLen||.36,{c:submerge('#9fb889',.15),ph:t*14+e,sway:.3,parr:true,minScale:.5});
+      if(inWater(x,y)<.15)continue;const z=wl-.12,yid='nest'+i+'f'+e;if(gone.has(yid)||held(yid))continue;
+      fish(x,y,z,Math.cos(hop),Math.sin(hop),N.fryLen||.36,{id:yid,look:{c:'#9fb889',size:N.fryLen||.36,parr:true,minScale:.5},c:submerge('#9fb889',.15),ph:t*14+e,sway:.3,parr:true,minScale:.5});
     }
   }
 
@@ -221,14 +250,15 @@ function drawSalmonRun(ctx,P2,t,hidden){
     ctx.strokeStyle='#8a5f3c';ctx.lineWidth=w;ctx.stroke();ctx.strokeStyle='#a87b52';ctx.lineWidth=w*.3;ctx.beginPath();ctx.moveTo(p[0],p[1]-w*.18);ctx.lineTo(q[0],q[1]-w*.18);ctx.stroke();
     ctx.fillStyle='#d9b98c';ctx.beginPath();ctx.ellipse(q[0],q[1],w*.42,w*.5,0,0,6.283);ctx.fill();ctx.restore();
   }
-  // a round brown bear sitting on the bank, watching the falls; its head follows the leaping fish
-  for(const [i,B] of SALMON.bears.entries()){
-    if(rnd(i+.37)>salmonWeight(B))continue;
-    const z=ground(B.x,B.y);if(hidden(B.x,B.y,z+1)>1)continue;
-    const {b,H}=upright(B.x,B.y,z,1.9,22),[x,y]=b,u=H/10,bob=Math.sin(t*1.3)*u*.25,look=Math.sin(t*.8)*u*.6;
+  // a round brown bear sitting on the bank, watching the falls; its head follows the leaping fish. Dropped somewhere
+  // else, it trots back to its place on the bank.
+  function drawBear(X,Y,z,lift,id){
+    if(hidden(X,Y,z+1)>1)return;
+    const {b,H}=upright(X,Y,z,1.9,22),u=H/10,x=b[0],y=b[1]-lift*H,bob=Math.sin(t*1.3)*u*.25,look=Math.sin(t*.8)*u*.6;
+    if(id)hit(id,'bear',x,y-H*.45,H*.55,null);
     const fur='#7b4f2e',dark='#4f3220',light='#c99a6a';
     const blob=(cx,cy,rx,ry,c)=>{ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,6.283);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=Math.max(.6*UPX,u*.22);ctx.strokeStyle=dark;ctx.stroke()};
-    ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#2b2420';ctx.beginPath();ctx.ellipse(x,y,u*4.6,u*1.3,0,0,6.283);ctx.fill();ctx.restore();
+    ctx.save();ctx.globalAlpha=.25/(1+lift*3);ctx.fillStyle='#2b2420';ctx.beginPath();ctx.ellipse(x,b[1],u*4.6,u*1.3,0,0,6.283);ctx.fill();ctx.restore();
     blob(x,y-u*3,u*4.2,u*3.6,fur);                                   // body
     blob(x-u*2.4,y-u*.4,u*1.4,u*.9,fur);blob(x+u*2.4,y-u*.4,u*1.4,u*.9,fur);   // feet
     blob(x,y-u*2.4,u*2.3,u*2,light);                                 // tummy
@@ -240,6 +270,15 @@ function drawSalmonRun(ctx,P2,t,hidden){
     for(const s of [-1,1]){ctx.beginPath();ctx.arc(hx+s*u*1.05+look*.3,hy-u*.5,u*.32,0,6.283);ctx.fill()}
     ctx.beginPath();ctx.ellipse(hx+look*.3,hy+u*.55,u*.45,u*.3,0,0,6.283);ctx.fill();
     ctx.fillStyle='rgba(240,140,140,.55)';for(const s of [-1,1]){ctx.beginPath();ctx.arc(hx+s*u*1.75,hy+u*.45,u*.42,0,6.283);ctx.fill()}
+  }
+  // where something dropped away from home is now: on its way back, home after `dur` seconds
+  function homeward(id,home,dur){const r=back.get(id);if(!r)return {p:home,s:1};const s=Math.max(0,Math.min(1,(t-r.t)/dur));if(s>=1)return {p:home,s:1};
+    const e=ease(s);return {p:[r.x+(home[0]-r.x)*e,r.y+(home[1]-r.y)*e,(r.z??home[2])+(home[2]-(r.z??home[2]))*e],s}}
+  for(const [i,B] of SALMON.bears.entries()){
+    if(rnd(i+.37)>salmonWeight(B))continue;
+    const id='bear'+i;if(held(id))continue;
+    const {p,s}=homeward(id,[B.x,B.y,ground(B.x,B.y)],2.5),z=ground(p[0],p[1]);
+    drawBear(p[0],p[1],Math.max(z,p[2]*(1-s)+z*s),s<1?Math.abs(Math.sin(s*Math.PI*5))*.12:0,id);
   }
   // the stop markers: a red-and-white buoy bobbing on the water, or a wooden signpost on land, each with its number
   for(const M of SALMON.markers){
@@ -266,12 +305,12 @@ function drawSalmonRun(ctx,P2,t,hidden){
   }
 
   // ---- birds that hunt salmon: circling overhead, now and then a dive to the water, a splash, and away with a fish
-  const ease=q=>q*q*(3-2*q);
   const BIRD={eagle:{body:'#5b3b25',wing:'#4a2f1d',tip:'#3a2416',head:'#fbf7ee',beak:'#f2b632',tail:'#fbf7ee',span:2},
               gull:{body:'#fdfcf8',wing:'#c7d0d8',tip:'#2f3236',head:'#fdfcf8',beak:'#f2c14e',tail:'#fdfcf8',span:1.3}};
-  function flyer(x,y,z,vx,vy,kind,flap,carry){
+  function flyer(x,y,z,vx,vy,kind,flap,carry,id){
     if(hidden(x,y,z)>1)return;
     const P=BIRD[kind]||BIRD.gull,[sx,sy]=P2(x,y,z),k=ppm(x,y,z),S=Math.max(kind==='eagle'?26:20,P.span*k);
+    if(id)hit(id,'bird',sx,sy,Math.max(16,S*.6),{sub:kind});
     const a=P2(x,y,z),b=P2(x+vx,y+vy,z),dir=b[0]>=a[0]?1:-1,u=S/10;
     // its shadow on the ground or water below: it is up in the air
     const g=Math.max(level(x,y),ground(x,y)),[gx,gy]=P2(x,y,g);
@@ -294,6 +333,7 @@ function drawSalmonRun(ctx,P2,t,hidden){
   }
   if(SALMON_BIRDS)for(const [i,B] of SALMON.birds.entries()){
     if(rnd(i*9.7+.3)>salmonWeight(B))continue;
+    const bid='bird'+i;if(held(bid))continue;
     const every=B.every||10,off=i*3.7;
     const circle=tt=>{const a=tt*(B.speed||8)/(B.r||30)+i*1.9;return [B.x+Math.cos(a)*B.r,B.y+Math.sin(a)*B.r*.8,(B.alt||20)+level(B.x,B.y)+Math.sin(tt*.7+i)*1.5]};
     // where the bird is at any moment: circling, or in a dive (stoop to the water, snatch, climb back to the circle)
@@ -305,22 +345,27 @@ function drawSalmonRun(ctx,P2,t,hidden){
       if(q<2.4)return {pos:[T[0],T[1],tz],stage:'grab',q,T,tz};
       const s=ease((q-2.4)/2.6),c=circle(t0+5);return {pos:[T[0]+(c[0]-T[0])*s,T[1]+(c[1]-T[1])*s,tz+(c[2]-tz)*Math.sqrt(s)],stage:'climb'};
     };
-    const now=at(t),pos=now.pos,carry=now.stage==='grab'||now.stage==='climb';
+    // after a drop the bird flies back from where it was put to its own path, over three seconds
+    const ret=back.get(bid),blend=tt=>{const p=at(tt).pos;if(!ret)return p;const s=Math.max(0,Math.min(1,(tt-ret.t)/3));if(s>=1)return p;const e=ease(s);
+      return [ret.x+(p[0]-ret.x)*e,ret.y+(p[1]-ret.y)*e,ret.z+(p[2]-ret.z)*e]};
+    const homing=ret&&t-ret.t<3;
+    const now=at(t),pos=blend(t),carry=!homing&&(now.stage==='grab'||now.stage==='climb');
     const flap=now.stage==='stoop'?.9:now.stage==='grab'?Math.sin(t*14):now.stage==='climb'?Math.sin(t*9):Math.sin(t*(B.flap||5)+i);
-    if(now.stage==='grab'){
+    if(now.stage==='grab'&&!homing){
       const {q,T,tz}=now,age=(q-2)/.4,[wx,wy]=P2(T[0],T[1],tz-.4),r=Math.max(4,ppm(T[0],T[1],tz)*(.6+age*1.6));
       ctx.save();ctx.globalAlpha=(1-age)*.9;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.ellipse(wx,wy,r,r*.45,0,0,6.283);ctx.stroke();ctx.restore();
     }
     // it faces the way it is going: the step from a moment ago to a moment ahead (wider while it hovers to grab)
     let vx=0,vy=0;
-    for(const h of [.12,.5,1]){const a=at(t-h).pos,b=at(t+h).pos;vx=b[0]-a[0];vy=b[1]-a[1];if(Math.hypot(vx,vy)>.05)break}
-    flyer(pos[0],pos[1],pos[2],vx||1,vy,B.kind,flap,carry);
+    for(const h of [.12,.5,1]){const a=blend(t-h),b=blend(t+h);vx=b[0]-a[0];vy=b[1]-a[1];if(Math.hypot(vx,vy)>.05)break}
+    flyer(pos[0],pos[1],pos[2],vx||1,vy,B.kind,homing?Math.sin(t*9):flap,carry,bid);
   }
   // a heron wading at the lagoon's edge: still, then a quick strike, and a young salmon in its beak
-  if(SALMON_BIRDS)for(const [i,R] of SALMON.herons.entries()){
-    const z=Math.max(level(R.x,R.y),ground(R.x,R.y)-.2);if(hidden(R.x,R.y,z+1)>1)continue;
-    const {b,H}=upright(R.x,R.y,z,1.4,30),[x,y]=b,u=H/10,f=R.face??1;
-    const every=R.every||8,q=(t+i*2.1)%every,strike=q<.5?Math.sin(Math.PI*q/.5):0,hold=q>=.25&&q<3.4;
+  function drawHeron(X,Y,z,i,f,still,lift,id){
+    if(hidden(X,Y,z+1)>1)return;
+    const {b,H}=upright(X,Y,z,1.4,30),u=H/10,x=b[0],y=b[1]-lift*H;
+    if(id)hit(id,'heron',x,y-H*.55,H*.55,null);
+    const every=8,q=(t+i*2.1)%every,strike=still?0:q<.5?Math.sin(Math.PI*q/.5):0,hold=!still&&q>=.25&&q<3.4;
     const blue='#8fa6b8',dark='#5d6f80',ink2='#2b2420';
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     ctx.globalAlpha=.5;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(.8,u*.2);ctx.beginPath();ctx.ellipse(x,y,u*2.4,u*.7,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
@@ -340,7 +385,21 @@ function drawSalmonRun(ctx,P2,t,hidden){
       ctx.beginPath();ctx.ellipse(0,0,u*1.1,u*.38,0,0,6.283);ctx.fillStyle='#c8c09c';ctx.fill();ctx.lineWidth=Math.max(.5,u*.15);ctx.stroke();
       ctx.beginPath();ctx.moveTo(-u*1,0);ctx.lineTo(-u*1.6,-u*.4);ctx.lineTo(-u*1.6,u*.4);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.arc(u*.6,-u*.08,Math.max(.6,u*.12),0,6.283);ctx.fillStyle='#1d1a18';ctx.fill();ctx.restore()}
-    if(strike>.3){const [wx,wy]=P2(R.x+f*1.4,R.y,z),r=u*(1+strike*1.5);ctx.globalAlpha=.7;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(1,u*.2);ctx.beginPath();ctx.ellipse(wx,wy,r,r*.4,0,0,6.283);ctx.stroke()}
+    if(strike>.3){const [wx,wy]=P2(X+f*1.4,Y,z),r=u*(1+strike*1.5);ctx.globalAlpha=.7;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(1,u*.2);ctx.beginPath();ctx.ellipse(wx,wy,r,r*.4,0,0,6.283);ctx.stroke()}
     ctx.restore();
+  }
+  if(SALMON_BIRDS)for(const [i,R] of SALMON.herons.entries()){
+    const id='heron'+i;if(held(id))continue;
+    const z0=Math.max(level(R.x,R.y),ground(R.x,R.y)-.2),{p,s}=homeward(id,[R.x,R.y,z0],2.5);
+    drawHeron(p[0],p[1],s<1?Math.max(level(p[0],p[1]),ground(p[0],p[1])):z0,i,R.face??1,s<1,s<1?Math.abs(Math.sin(s*Math.PI*4))*.15:0,id);
+  }
+  // the animal being dragged: lifted off the ground under the pointer, wriggling or flapping
+  if(drag&&SALMON_DRAG_AT){
+    const {x,y,z}=SALMON_DRAG_AT,L=drag.look||{};
+    if(drag.kind==='fish'){if(L.krill)krill(x,y,z+.6,1,t*14,1);
+      else fish(x,y,z+.9,1,0,L.size||.7,{c:L.c||'#c6d1d8',back:L.back,ph:t*18,sway:.6,roll:Math.sin(t*7)*.35,parr:L.parr,spots:L.spots,girth:L.girth??.2,minScale:L.minScale,alpha:1})}
+    else if(drag.kind==='bird')flyer(x,y,z+3,1,0,L.sub||'gull',Math.sin(t*13),false);
+    else if(drag.kind==='bear')drawBear(x,y,z,.35+Math.sin(t*8)*.04,null);
+    else if(drag.kind==='heron')drawHeron(x,y,z,0,1,true,.3+Math.sin(t*8)*.04,null);
   }
 }

@@ -22,7 +22,9 @@ The built page is `public/salmon-3d.html`; `src/salmon/SalmonNature.tsx` embeds 
   and the numbered buoys and signposts.
 - `chrome.html`: the page chrome: no header or footer; time of year, map legend and field notes open as popovers from
   floating icons at the top left.
-- `navigation.js`: drag or one finger pans; right-drag, Shift-drag or two fingers turn about the view centre.
+- `navigation.js`: drag or one finger pans; right-drag, Shift-drag or two fingers turn about the view centre. Pressing on
+  an animal picks it up: a salmon dropped on land is gone, one dropped in water swims back; birds, the bear and the
+  heron return to their places.
 - `build.py`: runs the skill's Pocket Nature build, then joins `salmon.js` to the engine, swaps in `navigation.js`, and removes the real-place
   text (coordinates, map credits).
 
