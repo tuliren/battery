@@ -1,15 +1,12 @@
+/* Fill the whole height beside the sidebar. */
 .frame {
-  margin-top: 16px;
-  border: 1px solid #d9d1bf;
-  border-radius: 6px;
-  overflow: hidden;
+  height: 100dvh;
   background: #f7f3e8;
 }
 
 .page {
   display: block;
   width: 100%;
-  height: min(86vh, 900px);
-  min-height: 560px;
+  height: 100%;
   border: 0;
 }

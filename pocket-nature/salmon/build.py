@@ -26,6 +26,20 @@ def main():
     end = html.index('\n</script>', start)
     addon = open(os.path.join(HERE, 'salmon.js'), encoding='utf-8').read().replace('</script', '<\\/script')
     html = html[:end] + '\n' + addon + html[end:]
+    # an imaginary place: no coordinates, no map or elevation data to credit
+    def swap(old, new, count=1):
+        nonlocal html
+        assert html.count(old) == count, (html.count(old), old[:60]); html = html.replace(old, new)
+    import re
+    html, k = re.subn(r'(<div class="coords"><svg.*?</svg>) [0-9.]+° [NS] &nbsp; [0-9.]+° [EW]</div>', r'\1 An imaginary place</div>', html, count=1)
+    assert k == 1, 'the coordinates line changed'
+    i = html.index("  '<dt>Elevation and map data</dt><dd>"); j = html.index("</dd>'+", i) + len("</dd>'+")
+    html = html[:i] + ("  '<dt>The land</dt><dd>Salmon Creek is imaginary: the ground, water, woods, trails, the bear and the stop markers "
+                       "were made for this page and laid out like the board on the Salmon tab. The salmon are drawn larger than life.</dd>'+") + html[j:]
+    html, k = re.subn(r"document\.querySelector\('\.coords'\)\.lastChild\.textContent=[^;]*;", '', html, count=1)
+    assert k == 1, 'the coordinates script changed'
+    swap("document.querySelector('.foot > div:last-child').innerHTML=osm+(CITY.credits?' · '+",
+         "document.querySelector('.foot > div:last-child').innerHTML=(CITY.credits?''+")
     open(a.out, 'w', encoding='utf-8').write(html)
     print(f'Added salmon to {os.path.relpath(a.out, ROOT)} ({len(html) // 1024} KB)')
 

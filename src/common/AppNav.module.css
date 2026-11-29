@@ -1,0 +1,10 @@
+/* The burger that reopens the sidebar: it floats over the page because there is no header. */
+.floating {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 4px;
+  line-height: 0;
+  background: rgba(255, 255, 255, 0.92);
+}

@@ -1,73 +1,115 @@
-import { Container, Tabs, Title, rem } from '@mantine/core';
-import { IconBatteryCharging2, IconFish, IconMountain, IconWind } from '@tabler/icons-react';
+import { AppShell, Burger, Container, Group, NavLink, Paper, Text, rem } from '@mantine/core';
+import { useDisclosure, useMediaQuery } from '@mantine/hooks';
+import {
+  IconBatteryCharging2,
+  IconFish,
+  IconMountain,
+  IconWind,
+  TablerIcon,
+} from '@tabler/icons-react';
 import type { NextPage } from 'next';
+import { FC, useState } from 'react';
 
 import Battery from '@/battery/Battery';
+import styles from '@/common/AppNav.module.css';
 import SalmonLifeCycle from '@/salmon/SalmonLifeCycle';
 import SalmonNature from '@/salmon/SalmonNature';
 import Speedometer from '@/speedometer/Speedometer';
 
-const iconStyle = { width: rem(30), height: rem(30) };
-const iconStroke = 1.8;
+interface Toy {
+  value: string;
+  label: string;
+  colour: string;
+  Icon: TablerIcon;
+  Page: FC;
+  // full-bleed pages fill the whole area beside the sidebar, with no padding
+  fullBleed?: boolean;
+}
+
+const TOYS: Toy[] = [
+  {
+    value: 'battery',
+    label: 'Battery',
+    colour: 'green',
+    Icon: IconBatteryCharging2,
+    Page: Battery,
+  },
+  { value: 'speedometer', label: 'Speedometer', colour: 'red', Icon: IconWind, Page: Speedometer },
+  { value: 'salmon', label: 'Salmon', colour: '#e8590c', Icon: IconFish, Page: SalmonLifeCycle },
+  {
+    value: 'salmon-3d',
+    label: 'Salmon 3D',
+    colour: '#2f7f6f',
+    Icon: IconMountain,
+    Page: SalmonNature,
+    fullBleed: true,
+  },
+];
+
+const NAV_WIDTH = 180;
 
 const Home: NextPage = () => {
+  const [active, setActive] = useState(TOYS[0].value);
+  const small = useMediaQuery('(max-width: 48em)');
+  // On a phone the sidebar starts closed and opens over the page; on a desktop it starts open beside it.
+  const [mobileOpen, mobile] = useDisclosure(false);
+  const [desktopOpen, desktop] = useDisclosure(true);
+  const toy = TOYS.find((t) => t.value === active) ?? TOYS[0];
+  const open = small ? mobileOpen : desktopOpen;
+  const toggle = small ? mobile.toggle : desktop.toggle;
+
+  const choose = (value: string) => {
+    setActive(value);
+    mobile.close();
+  };
+
   return (
-    <Container size="lg" py="xl">
-      <Tabs defaultValue="battery">
-        <Tabs.List grow justify="center">
-          <Tabs.Tab
+    <AppShell
+      navbar={{
+        width: NAV_WIDTH,
+        breakpoint: 'sm',
+        collapsed: { mobile: !mobileOpen, desktop: !desktopOpen },
+      }}
+      padding={toy.fullBleed ? 0 : 'md'}
+    >
+      {/* No header: when the sidebar is closed, a small burger floats over the page's top-left corner. */}
+      {!open && (
+        <Paper shadow="sm" radius="md" withBorder className={styles.floating}>
+          <Burger opened={false} onClick={toggle} size="sm" aria-label="Open navigation" />
+        </Paper>
+      )}
+
+      <AppShell.Navbar p={6}>
+        <Group gap="xs" px={6} py={4} mb={4}>
+          <Burger opened onClick={toggle} size="sm" aria-label="Close navigation" />
+          <Text fw={700} size="sm">
+            Toys
+          </Text>
+        </Group>
+        {TOYS.map(({ value, label, colour, Icon }) => (
+          <NavLink
+            key={value}
+            label={label}
+            active={value === active}
+            onClick={() => choose(value)}
             leftSection={
-              <IconBatteryCharging2 color="green" stroke={iconStroke} style={iconStyle} />
+              <Icon color={colour} stroke={1.8} style={{ width: rem(18), height: rem(18) }} />
             }
-            value="battery"
-          >
-            <Title c="green" order={2}>
-              Battery
-            </Title>
-          </Tabs.Tab>
-          <Tabs.Tab
-            leftSection={<IconWind color="red" stroke={iconStroke} style={iconStyle} />}
-            value="speedometer"
-          >
-            <Title c="red" order={2}>
-              Speedometer
-            </Title>
-          </Tabs.Tab>
-          <Tabs.Tab
-            leftSection={<IconFish color="#e8590c" stroke={iconStroke} style={iconStyle} />}
-            value="salmon"
-          >
-            <Title c="orange.8" order={2}>
-              Salmon
-            </Title>
-          </Tabs.Tab>
-          <Tabs.Tab
-            leftSection={<IconMountain color="#2f7f6f" stroke={iconStroke} style={iconStyle} />}
-            value="salmon-3d"
-          >
-            <Title c="teal.8" order={2}>
-              Salmon 3D
-            </Title>
-          </Tabs.Tab>
-        </Tabs.List>
+            styles={{ root: { borderRadius: rem(6) }, label: { fontSize: rem(14) } }}
+          />
+        ))}
+      </AppShell.Navbar>
 
-        <Tabs.Panel value="battery">
-          <Battery />
-        </Tabs.Panel>
-
-        <Tabs.Panel value="speedometer">
-          <Speedometer />
-        </Tabs.Panel>
-
-        <Tabs.Panel value="salmon">
-          <SalmonLifeCycle />
-        </Tabs.Panel>
-
-        <Tabs.Panel value="salmon-3d">
-          <SalmonNature />
-        </Tabs.Panel>
-      </Tabs>
-    </Container>
+      <AppShell.Main>
+        {toy.fullBleed ? (
+          <toy.Page />
+        ) : (
+          <Container size="lg" py="md">
+            <toy.Page />
+          </Container>
+        )}
+      </AppShell.Main>
+    </AppShell>
   );
 };
 

@@ -63,7 +63,10 @@ salmon = {
     ],
     'leaps': [dict(x=r1(at(L.FALLS_S + dx)[0]), y=r1(at(L.FALLS_S + dx)[1] + dy), a=0, every=4 + k * 1.3, h=2.2, reach=7, size=1.3,
                    seasons={ALL: 1, WINTER: 1, SPRING: 0, DRY: 0})
-              for k, (dx, dy) in enumerate(((0, -3), (0, 2.5), (0, 0)))],
+              for k, (dx, dy) in enumerate(((0, -3), (0, 2.5), (0, 0)))] + [
+        # the little falls where the top river drops into the bay: the run jumps it on the way in
+        dict(x=r1(L.coast(L.ROW) + 1), y=r1(L.ROW + dy), a=0, every=3.5 + k, h=1.6, reach=7, size=1.3, seasons={ALL: 1, WINTER: 1, SPRING: 0, DRY: 0})
+        for k, dy in enumerate((-3, 3))],
     'redds': [dict(x=r1(at(s)[0]), y=r1(at(s)[1] + dy), a=heading(s), seasons={ALL: 1, WINTER: 1, SPRING: 0, DRY: 0})
               for s, dy in ((L.S_EGGS - 16, 3), (L.S_EGGS + 2, -3.5), (L.S_EGGS + 20, 2))],
     'nests': [dict(x=r1(at(s)[0]), y=r1(at(s)[1] + dy), r=4, eggs=14, alevins=5, fry=8, fryReach=11,
@@ -158,7 +161,7 @@ city = {
         {'id': SPRING, 'label': 'Spring (Mar–May)', 'icon': 'spring', 'blossoms': True, 'warm': .3, 'crowd': .8,
          'note': {'text': 'Coho fry were found emerging from the gravel of Redwood Creek on March 12, 2025.', 'source': 'National Park Service', 'url': NPS_FRY}},
         {'id': DRY, 'label': 'Dry season (Jun–Nov)', 'icon': 'autumn', 'warm': .7, 'crowd': 1, 'water': '#4f9c94', 'flow': .6,
-         'bushColours': [['#9a8f52', '#b3a660', '#cdbd76']],
+         'bushColours': [['#9a8f52', '#b3a660', '#cdbd76'], ['#7f8a50', '#9da462', '#bcbf7a']],
          'note': {'text': 'In summer, young coho need deep, cool, well-aerated pools in the creek.', 'source': 'National Park Service', 'url': NPS_LRC}},
     ],
     'months': [WINTER, WINTER, SPRING, SPRING, SPRING, DRY, DRY, DRY, DRY, DRY, DRY, WINTER],

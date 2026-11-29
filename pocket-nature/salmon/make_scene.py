@@ -67,25 +67,25 @@ def main():
 
     # ---- the land: banks rising from the water, a wooded hill in the middle, hills round the outside, a coastal slope
     e = np.maximum(0, dist - hw)
-    bank = 1.4 + 2.6 * (1 - np.exp(-e / 7)) + .05 * e
+    bank = 1.8 + 4.2 * (1 - np.exp(-e / 7)) + .07 * e
     inside = (np.abs(Y) < L.ROW) & (X > L.MOUTH_X) & ((X < L.BEND[0]) | (np.hypot(X - L.BEND[0], Y) < L.ROW))
-    hill = 30 * np.exp(-(((X - 40) / 95) ** 2 + (Y / 46) ** 2))
-    outer = np.where(inside, 0, 1) * (16 * np.clip((np.abs(Y) - L.ROW - 25) / 110, 0, 1) ** 1.3 +
-                                       22 * np.clip((X - 235) / 60, 0, 1) ** 1.2)
+    hill = 40 * np.exp(-(((X - 40) / 95) ** 2 + (Y / 46) ** 2))
+    outer = np.where(inside, 0, 1) * (26 * np.clip((np.abs(Y) - L.ROW - 25) / 110, 0, 1) ** 1.3 +
+                                       30 * np.clip((X - 235) / 60, 0, 1) ** 1.2)
     lumps = (2.2 * np.sin(X / 23 + 1.3) * np.cos(Y / 29 - .4) + 1.4 * np.sin(X / 11 - Y / 17)) * np.clip(e / 25, 0, 1)
-    shore = np.clip((X - coast) / 45, 0, 1)                         # land comes down to the beach on the west side
+    # the land ends at low cliffs over the sea, about as high as the river mouths plus a few metres
     # far from the water the ground follows a blurred river profile, so the falls and the two rows' levels do not
     # leave straight steps running across the hills
     base = np.where(past_mouth, 0, lev); blur = ndimage.gaussian_filter(base, 12)
     near = np.exp(-e / 6)
     Z = near * base + (1 - near) * blur + bank + hill + outer + lumps
-    Z = 1.0 + (Z - 1.0) * shore ** .8
+    Z = np.maximum(Z, L.MOUTH_LEVEL + 3.2 + 1.2 * np.sin(Y / 17) * np.clip((X - coast) / 20, 0, 1))
     islet_m = raster([(islet, 1)]) > 0
-    Z = np.where(islet_m, 2 + 7 * np.clip(1 - np.hypot(X + 218, Y + 8) / 13, 0, 1) ** .6, Z)
+    Z = np.where(islet_m, 4 + 8 * np.clip(1 - np.hypot(X + 218, Y + 8) / 13, 0, 1) ** .6, Z)
     Z = ndimage.gaussian_filter(Z, .8)
     # water lies at its level: the sea at 0, the lagoon flat, the waterway at its profile (falls and cascade included)
-    Z = np.where(wm_full, np.where(sea_m, 0.0, np.where(lag_m, L.level(L.S_LAGOON), lev)), np.maximum(Z, 1.0))
-    Z[wm_full & past_mouth & ~sea_m] = np.minimum(Z[wm_full & past_mouth & ~sea_m], .4)
+    Z = np.where(wm_full, np.where(sea_m, 0.0, np.where(lag_m, L.level(L.S_LAGOON), lev)), np.maximum(Z, L.MOUTH_LEVEL + 1.5))
+    Z[wm_full & past_mouth & ~sea_m] = L.MOUTH_LEVEL                # the mouths run level to the cliff edge, then fall to the sea
     cut = lambda A: A[pad:pad + n, pad:pad + n]
     inner = cut(Z); lo, hi = float(inner.min()), float(inner.max())
 
@@ -109,7 +109,7 @@ def main():
     scrub = unary_union([Point(-60, 170).buffer(30), Point(-55, -185).buffer(28), Point(205, 175).buffer(22)]).difference(water_u)
     gravel = unary_union([Point(*L.STOPS['eggs']).buffer(15), Point(*L.STOPS['hatch']).buffer(15)]).difference(river.buffer(-3.5))
     grass = big.difference(water_u)
-    areas = {'grass': grass, 'scrub': scrub, 'wood': wood, 'sand': unary_union([beach.difference(sea.buffer(-1)), gravel])}
+    areas = {'grass': grass, 'scrub': scrub, 'wood': wood, 'sand': gravel}
     cov = raster([(areas[c].intersection(big), i) for i, c in enumerate(CLASSES) if c in areas])
 
     # ---- water on the grid (as terrain.py)

@@ -27,6 +27,7 @@ STOPS = {
     'ocean': (COLUMNS[0], -ROW - 10),
 }
 LAGOON = (COLUMNS[1], -ROW, 46.0, 24.0)          # centre x, y and half-axes of the lagoon at stop 5
+MOUTH_LEVEL = 4.0                                # both rivers end in a little waterfall onto the sea
 FALLS_S = 100.0                                  # the falls at stop 2, metres along the waterway from the top mouth
 CASCADE_S = 640.0                                # a small cascade on the bottom river
 
@@ -60,14 +61,14 @@ S_LAGOON = LENGTH - (LAGOON[0] - MOUTH_X)        # stop 5
 def level(s):
     """the water's surface (metres above the sea) at a distance s along the waterway"""
     def ramp(a, b, za, zb, x): return za + (zb - za) * min(1, max(0, (x - a) / (b - a)))
-    if s <= FALLS_S: return ramp(0, FALLS_S, 0.4, 5.0, s)
+    if s <= FALLS_S: return ramp(0, FALLS_S, MOUTH_LEVEL, 6.0, s)
     if s <= S_EGGS: return ramp(FALLS_S, S_EGGS, 11.0, 13.0, s)
     if s <= APEX: return ramp(S_EGGS, APEX, 13.0, 16.0, s)
     if s <= S_HATCH: return ramp(APEX, S_HATCH, 16.0, 13.0, s)
     if s <= CASCADE_S: return ramp(S_HATCH, CASCADE_S, 13.0, 11.0, s)
-    if s <= S_LAGOON - LAGOON[2]: return ramp(CASCADE_S, S_LAGOON - LAGOON[2], 5.0, 1.6, s)
-    if s <= S_LAGOON + LAGOON[2]: return 1.6
-    return ramp(S_LAGOON + LAGOON[2], LENGTH, 1.6, 0.4, s)
+    if s <= S_LAGOON - LAGOON[2]: return ramp(CASCADE_S, S_LAGOON - LAGOON[2], 6.5, MOUTH_LEVEL + .2, s)
+    if s <= S_LAGOON + LAGOON[2]: return MOUTH_LEVEL + .2
+    return ramp(S_LAGOON + LAGOON[2], LENGTH, MOUTH_LEVEL + .2, MOUTH_LEVEL, s)
 
 
 def half_width(s):
