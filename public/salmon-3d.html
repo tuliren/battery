@@ -4427,19 +4427,27 @@ function drawSalmonRun(ctx,P2,t,hidden){
   }
   if(SALMON_BIRDS)for(const [i,B] of SALMON.birds.entries()){
     if(rnd(i*9.7+.3)>salmonWeight(B))continue;
-    const every=B.every||10,off=i*3.7,cycle=Math.floor((t+off)/every),q=(t+off)%every,dive=B.targets?.length&&rnd(cycle*7.31+i)<(B.chance??.6);
+    const every=B.every||10,off=i*3.7;
     const circle=tt=>{const a=tt*(B.speed||8)/(B.r||30)+i*1.9;return [B.x+Math.cos(a)*B.r,B.y+Math.sin(a)*B.r*.8,(B.alt||20)+level(B.x,B.y)+Math.sin(tt*.7+i)*1.5]};
-    let pos=circle(t),carry=false,flap=Math.sin(t*(B.flap||5)+i);
-    if(dive&&q<5){
-      const T=B.targets[Math.floor(rnd(cycle*3.17+i*1.3)*B.targets.length)],tz=level(T[0],T[1])+.4,t0=t-q;
-      if(q<2){const s=ease(q/2),c=circle(t0);pos=[c[0]+(T[0]-c[0])*s,c[1]+(T[1]-c[1])*s,c[2]+(tz-c[2])*s*s];flap=.9}            // stoop, wings up
-      else if(q<2.4){pos=[T[0],T[1],tz];carry=true;flap=Math.sin(t*14);
-        const age=(q-2)/.4,[wx,wy]=P2(T[0],T[1],tz-.4),r=Math.max(4,ppm(T[0],T[1],tz)*(.6+age*1.6));
-        ctx.save();ctx.globalAlpha=(1-age)*.9;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.ellipse(wx,wy,r,r*.45,0,0,6.283);ctx.stroke();ctx.restore()}
-      else{const s=ease((q-2.4)/2.6),c=circle(t0+5);pos=[T[0]+(c[0]-T[0])*s,T[1]+(c[1]-T[1])*s,tz+(c[2]-tz)*Math.sqrt(s)];carry=true;flap=Math.sin(t*9)}
+    // where the bird is at any moment: circling, or in a dive (stoop to the water, snatch, climb back to the circle)
+    const at=tt=>{
+      const cycle=Math.floor((tt+off)/every),q=(tt+off)-cycle*every,dive=B.targets?.length&&rnd(cycle*7.31+i)<(B.chance??.6);
+      if(!dive||q>=5)return {pos:circle(tt),stage:'circle'};
+      const T=B.targets[Math.floor(rnd(cycle*3.17+i*1.3)*B.targets.length)],tz=level(T[0],T[1])+.4,t0=tt-q;
+      if(q<2){const s=ease(q/2),c=circle(t0);return {pos:[c[0]+(T[0]-c[0])*s,c[1]+(T[1]-c[1])*s,c[2]+(tz-c[2])*s*s],stage:'stoop'}}
+      if(q<2.4)return {pos:[T[0],T[1],tz],stage:'grab',q,T,tz};
+      const s=ease((q-2.4)/2.6),c=circle(t0+5);return {pos:[T[0]+(c[0]-T[0])*s,T[1]+(c[1]-T[1])*s,tz+(c[2]-tz)*Math.sqrt(s)],stage:'climb'};
+    };
+    const now=at(t),pos=now.pos,carry=now.stage==='grab'||now.stage==='climb';
+    const flap=now.stage==='stoop'?.9:now.stage==='grab'?Math.sin(t*14):now.stage==='climb'?Math.sin(t*9):Math.sin(t*(B.flap||5)+i);
+    if(now.stage==='grab'){
+      const {q,T,tz}=now,age=(q-2)/.4,[wx,wy]=P2(T[0],T[1],tz-.4),r=Math.max(4,ppm(T[0],T[1],tz)*(.6+age*1.6));
+      ctx.save();ctx.globalAlpha=(1-age)*.9;ctx.strokeStyle='#f4fbf8';ctx.lineWidth=Math.max(1,r*.12);ctx.beginPath();ctx.ellipse(wx,wy,r,r*.45,0,0,6.283);ctx.stroke();ctx.restore();
     }
-    const nx=circle(t+.1),vx=(dive&&q<5?pos[0]-(B.x):nx[0]-pos[0]),vy=(dive&&q<5?pos[1]-B.y:nx[1]-pos[1]);
-    flyer(pos[0],pos[1],pos[2],vx||1,vy||0,B.kind,flap,carry);
+    // it faces the way it is going: the step from a moment ago to a moment ahead (wider while it hovers to grab)
+    let vx=0,vy=0;
+    for(const h of [.12,.5,1]){const a=at(t-h).pos,b=at(t+h).pos;vx=b[0]-a[0];vy=b[1]-a[1];if(Math.hypot(vx,vy)>.05)break}
+    flyer(pos[0],pos[1],pos[2],vx||1,vy,B.kind,flap,carry);
   }
   // a heron wading at the lagoon's edge: still, then a quick strike, and a young salmon in its beak
   if(SALMON_BIRDS)for(const [i,R] of SALMON.herons.entries()){
